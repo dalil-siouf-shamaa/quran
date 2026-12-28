@@ -735,3 +735,30 @@ html[data-theme="dark"] .num-badge, html[data-theme="dark"] .cont-ic, html[data-
   margin-inline-start: 8px; vertical-align: middle;
 }
 .cont-k { color: var(--accent); opacity: .9; letter-spacing: .2px; }
+
+/* ---- hifz mode ---- */
+.quran.hifz .ayah:not(.shown) { color: transparent !important; background: var(--accent-soft); border-radius: 10px; }
+.quran.hifz .ayah:not(.shown) * { color: transparent !important; border-color: transparent !important; background: transparent !important; }
+.quran.hifz .ayah { cursor: pointer; }
+.quran.hifz .ayah.shown { background: var(--accent-soft); border-radius: 10px; }
+#hifz-btn.on { background: var(--accent); color: #191204; border-color: var(--accent); font-weight: 700; }
+
+/* ---- flash toast ---- */
+.flash {
+  position: fixed; inset-inline: 0; bottom: calc(var(--tabbar-h) + 18px + env(safe-area-inset-bottom));
+  margin: 0 auto; width: max-content; max-width: 86%;
+  background: #0A1024; color: #F3E4C2; border: 1px solid var(--accent-line);
+  padding: 10px 16px; border-radius: 14px; font-size: 13.5px; z-index: 90;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, .3); animation: pageIn .2s ease-out;
+}
+html[data-theme="light"] .flash { background: #FFFDF7; color: #2A2113; }
+
+/* ---- ruqya ---- */
+.ruqya-card { padding: 16px; margin-bottom: 12px; }
+.ruqya-t { font-family: 'Amiri Quran', serif; font-size: 20px; color: var(--accent); margin-bottom: 8px; }
+.ruqya-text { font-family: 'Uthmanic Hafs', 'Amiri Quran', serif; font-size: calc(var(--font-quran) - 2px); line-height: 2.25; direction: rtl; }
+
+/* topbar: keep the title on one line now that the logo mark is there */
+.topbar h1, #title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; font-size: 17px; }
+.topbar img { flex: 0 0 24px; }
+@media (max-width: 380px) { .topbar h1, #title { font-size: 15px; } }
