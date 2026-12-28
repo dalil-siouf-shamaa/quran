@@ -1,4 +1,4 @@
-const CACHE = 'quran-v7';
+const CACHE = 'quran-v9';
 const ASSETS = [
   './',
   './index.html',
