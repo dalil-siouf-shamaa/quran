@@ -411,30 +411,69 @@ function viewHome() {
   setChrome('home', 'آيات', false, '');
   const last = store.get('lastRead', null);
   const surahs = state.quran.surahs;
+  const hj = hijriOf(new Date());
+  const hijri = hj ? ar(hj.d) + ' ' + HIJRI_MONTHS[hj.m - 1] + ' ' + ar(hj.y) + ' هـ' : '';
 
-  let hero = '<div class="hero">' +
-    '<div class="basmala">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>' +
-    '<h2>آيات</h2>' +
-    '<div class="sub">مصحف كامل • تلاوات • مواقيت الصلاة والقبلة • أذكار</div>' +
-    '<div class="hero-grid">';
+  const greet = '<div class="greet"><div class="grow">' +
+    '<div class="greet-hi">السلام عليكم</div>' +
+    '<div class="greet-sub">' + hijri + '</div></div></div>';
+
+  const hero = '<section class="hp-card">' +
+    '<div class="hp-head"><span class="hp-label">الصلاة القادمة</span><span id="hp-loc">—</span></div>' +
+    '<div class="hp-body">' +
+      '<svg class="hp-arc" viewBox="0 0 120 120" aria-hidden="true">' +
+        '<circle class="arc-track" cx="60" cy="60" r="52"></circle>' +
+        '<circle class="arc-fill" id="arc-fill" cx="60" cy="60" r="52"></circle>' +
+      '</svg>' +
+      '<div class="hp-center">' +
+        '<div class="hp-name" id="hp-name">—</div>' +
+        '<div class="hp-count" id="hp-count">—</div>' +
+        '<div class="hp-at" id="hp-at"></div>' +
+      '</div>' +
+    '</div>' +
+    '<a class="hp-foot" href="#/prayer"><span>كل المواقيت</span><span>›</span></a>' +
+  '</section>';
+
+  let cont;
   if (last) {
-    const s = surahs[last.s - 1];
-    hero += '<a class="hero-box" href="#/surah/' + last.s + '?a=' + last.a + '"><div class="k">متابعة القراءة</div><div class="v">' + esc(s.name) + ' • آية ' + ar(last.a) + '</div></a>';
+    const s0 = surahs[last.s - 1];
+    cont = '<a class="cont-card" href="#/surah/' + last.s + '?a=' + last.a + '">' +
+      '<span class="cont-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 5.5v15"/></svg></span>' +
+      '<span class="cont-body"><span class="cont-k">متابعة القراءة</span><span class="cont-t">سورة ' + esc(s0.name) + ' • آية ' + ar(last.a) + '</span></span>' +
+      '<span class="cont-go">›</span></a>';
   } else {
-    hero += '<a class="hero-box" href="#/surah/1"><div class="k">ابدأ من</div><div class="v">سورة الفاتحة</div></a>';
+    cont = '<a class="cont-card" href="#/surah/1">' +
+      '<span class="cont-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 5.5v15"/></svg></span>' +
+      '<span class="cont-body"><span class="cont-k">ابدأ القراءة</span><span class="cont-t">سورة الفاتحة</span></span>' +
+      '<span class="cont-go">›</span></a>';
   }
-  hero += '<div class="hero-box" id="next-prayer-box"><div class="k">الصلاة القادمة</div><div class="v" id="next-prayer">—</div></div>';
-  hero += '</div></div>';
+
+  const tile = (cls, href, icon, title, desc) =>
+    '<a class="tile ' + cls + '" href="' + href + '"><span class="ic">' + icon + '</span>' +
+    '<span><span class="t">' + title + '</span><br><span class="d">' + desc + '</span></span></a>';
+
+  const icListen = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5l4.5 4V5.5l-4.5 4z"/><path d="M16 9a4.5 4.5 0 0 1 0 6"/><path d="M18.5 6.5a8 8 0 0 1 0 11"/></svg>';
+  const icPrayer = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>';
+  const icQibla = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg>';
+  const icAdhkar = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.8"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M18.4 5.6L17 7M7 17l-1.4 1.4"/></svg>';
+  const icTasbih = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="6.6" r="1.1"/><circle cx="17" cy="12" r="1.1"/><circle cx="12" cy="17.4" r="1.1"/><circle cx="7" cy="12" r="1.1"/></svg>';
+  const icCalendar = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="6" width="16" height="14" rx="3"/><path d="M8 3.5v4M16 3.5v4M4 11h16"/></svg>';
+  const icTeach = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4H19v16H6.5A2.5 2.5 0 0 0 4 22z"/><path d="M8 9h7M8 13h5"/></svg>';
+  const icHajj = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 4.5v9L12 21l-7-4.5v-9z"/><path d="M12 12l7-4.5M12 12v9M12 12L5 7.5"/></svg>';
+  const icRadio = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="2.2"/><path d="M8.2 8.2a5.4 5.4 0 0 0 0 7.6M15.8 15.8a5.4 5.4 0 0 0 0-7.6M5.4 5.4a9.4 9.4 0 0 0 0 13.2M18.6 18.6a9.4 9.4 0 0 0 0-13.2"/></svg>';
 
   const tiles = '<div class="tiles">' +
-    '<a class="tile listen" href="#/listen"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5l4.5 4V5.5l-4.5 4z"/><path d="M16 9a4.5 4.5 0 0 1 0 6"/><path d="M18.5 6.5a8 8 0 0 1 0 11"/></svg></span><span><span class="t">التلاوات</span><br><span class="d">٨ شيوخ • آية بآية</span></span></a>' +
-    '<a class="tile prayer" href="#/prayer"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></span><span><span class="t">مواقيت الصلاة</span><br><span class="d">لأي دولة</span></span></a>' +
-    '<a class="tile qibla" href="#/qibla"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg></span><span><span class="t">القبلة</span><br><span class="d">اتجاه الكعبة</span></span></a>' +
-    '<a class="tile adhkar" href="#/adhkar"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.8"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M18.4 5.6L17 7M7 17l-1.4 1.4"/></svg></span><span><span class="t">الأذكار</span><br><span class="d">صباح ومساء و١٣٣ بابًا</span></span></a>' +
-    '<a class="tile tasbih" href="#/tasbih"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="6.6" r="1.1"/><circle cx="17" cy="12" r="1.1"/><circle cx="12" cy="17.4" r="1.1"/><circle cx="7" cy="12" r="1.1"/></svg></span><span><span class="t">المسبحة</span><br><span class="d">عدّاد تسبيح بلمسة</span></span></a>' +
-    '<a class="tile hajj" href="#/hajj"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 4.5v9L12 21l-7-4.5v-9z"/><path d="M12 12l7-4.5M12 12v9M12 12L5 7.5"/></svg></span><span><span class="t">الحج والعمرة</span><br><span class="d">خطوات وأدعية</span></span></a>' +
-    '<a class="tile read" href="#/"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 5.5v15"/></svg></span><span><span class="t">المصحف</span><br><span class="d">١١٤ سورة كاملة</span></span></a>' +
+    tile('listen', '#/listen', icListen, 'التلاوات', '٨ شيوخ • آية بآية') +
+    tile('prayer', '#/prayer', icPrayer, 'مواقيت الصلاة', 'لأي دولة') +
+    tile('qibla', '#/qibla', icQibla, 'القبلة', 'اتجاه الكعبة') +
+    tile('adhkar', '#/adhkar', icAdhkar, 'الأذكار', 'صباح ومساء و١٣٣ بابًا') +
+    tile('tasbih', '#/tasbih', icTasbih, 'المسبحة', 'عدّاد تسبيح بلمسة') +
+    tile('calendar', '#/calendar', icCalendar, 'التقويم', 'هجري وميلادي والمناسبات') +
+    tile('teach', '#/teach', icTeach, 'التعليم', 'الوضوء والغسل والصلاة') +
+    tile('hajj', '#/hajj', icHajj, 'الحج والعمرة', 'خطوات وأدعية') +
+    tile('radio', '#/radio', icRadio, 'الإذاعة', 'بث قرآني مباشر') +
     '</div>';
+
   const search = '<div class="searchbar"><input type="search" id="qsearch" placeholder="ابحث في أسماء السور أو في الآيات" aria-label="بحث"></div>';
 
   const list = surahs.map((s) => (
@@ -445,7 +484,7 @@ function viewHome() {
     '</a>'
   )).join('');
 
-  $('#app').innerHTML = hero + tiles + search + '<div class="list" id="surah-list">' + list + '</div>' +
+  $('#app').innerHTML = greet + hero + cont + tiles + search + '<div class="list" id="surah-list">' + list + '</div>' +
     '<p class="muted small" style="text-align:center;margin:18px 0"><a href="#/about">عن التطبيق والمصادر</a></p>';
 
   const input = $('#qsearch');
@@ -650,7 +689,7 @@ async function getTimings(loc) {
     },
     hijri: j.data.date.hijri,
     tz: j.data.meta.timezone,
-    greg: j.data.date.readable,
+    greg: gregText(),
   };
   store.set(key, out);
   return out;
@@ -689,6 +728,12 @@ function fmtDiff(min) {
   if (h <= 0) return ar(m) + ' دقيقة';
   if (m === 0) return ar(h) + ' ساعة';
   return ar(h) + ' ساعة و' + ar(m) + ' دقيقة';
+}
+
+const AR_MONTHS_G = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+function gregText(d) {
+  const t = d || new Date();
+  return ar(t.getDate()) + ' ' + AR_MONTHS_G[t.getMonth()] + ' ' + ar(t.getFullYear());
 }
 
 function hijriText(h) {
@@ -811,21 +856,49 @@ function bindLocationEditor() {
 }
 
 async function fillNextPrayer() {
-  const box = $('#next-prayer');
-  if (!box) return;
-  if (!settings.loc) { box.innerHTML = '<a href="#/prayer" style="color:#fff;text-decoration:underline">حدّد مكانك</a>'; return; }
+  const nameEl = $('#hp-name');
+  if (!nameEl) return;
+  const loc = settings.loc;
+  if (!loc) {
+    nameEl.textContent = 'حدّد مكانك';
+    $('#hp-count').textContent = '—';
+    $('#hp-at').textContent = 'اضغط لاختيار المدينة';
+    $('#hp-loc').textContent = '';
+    const card = $('.hp-card');
+    if (card) card.addEventListener('click', () => { location.hash = '#/prayer'; });
+    return;
+  }
+  $('#hp-loc').textContent = loc.name || loc.city || 'موقعي';
   try {
-    const data = await getTimings(settings.loc);
-    const np = nextPrayer(data.times, data.tz);
-    box.textContent = PRAYER_NAMES[np.key] + ' ' + data.times[np.key];
+    const data = await getTimings(loc);
+    const order = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
+    const paint = () => {
+      const el = $('#hp-name');
+      if (!el) return;
+      const np = nextPrayer(data.times, data.tz);
+      const hh = Math.floor(np.diff / 60);
+      const mm = np.diff % 60;
+      el.textContent = PRAYER_NAMES[np.key] + (np.tomorrow ? ' غدًا' : '');
+      $('#hp-count').textContent = hh > 0 ? ar(hh) + ':' + ar(pad(mm)) : ar(mm) + ' دقيقة';
+      $('#hp-at').textContent = 'في ' + ar(data.times[np.key]);
+      const idx = order.indexOf(np.key);
+      const prevKey = idx > 0 ? order[idx - 1] : 'isha';
+      let prevMin = toMin(data.times[prevKey]);
+      if (prevMin >= np.at) prevMin -= 24 * 60;
+      const span = Math.max(1, np.at - prevMin);
+      const frac = Math.min(1, Math.max(0, 1 - np.diff / span));
+      const arc = $('#arc-fill');
+      if (arc) arc.style.strokeDashoffset = String(Math.round(327 * (1 - frac)));
+    };
+    paint();
+    if (ticker) clearInterval(ticker);
+    ticker = setInterval(paint, 30000);
   } catch (e) {
-    box.textContent = '—';
+    nameEl.textContent = 'تعذر جلب المواقيت';
+    $('#hp-count').textContent = '—';
   }
 }
 
-/* ============================================================
-   QIBLA
-   ============================================================ */
 const KAABA = { lat: 21.4224779, lng: 39.8251832 };
 
 function qiblaBearing(lat, lng) {
@@ -1286,10 +1359,20 @@ function resolvedTheme() {
   if (themeState.mode === 'light' || themeState.mode === 'dark') return themeState.mode;
   return darkQuery && darkQuery.matches ? 'dark' : 'light';
 }
+const THEME_ICON = { auto: '◐', light: '☀', dark: '☾' };
+const THEME_NAME = { auto: 'تلقائي حسب الجهاز', light: 'نهاري', dark: 'ليلي' };
+
 function applyTheme() {
-  document.documentElement.dataset.theme = resolvedTheme();
+  const t = resolvedTheme();
+  document.documentElement.dataset.theme = t;
   const btn = $('#theme-toggle');
-  if (btn) btn.textContent = resolvedTheme() === 'dark' ? '☀' : '☾';
+  if (btn) {
+    btn.textContent = THEME_ICON[themeState.mode] || '◐';
+    btn.setAttribute('aria-label', 'الثيم: ' + (THEME_NAME[themeState.mode] || 'تلقائي'));
+    btn.setAttribute('title', 'الثيم: ' + (THEME_NAME[themeState.mode] || 'تلقائي'));
+  }
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute('content', t === 'dark' ? '#0A1024' : '#F6F1E6');
 }
 function cycleTheme() {
   themeState.mode = themeState.mode === 'auto' ? 'light' : themeState.mode === 'light' ? 'dark' : 'auto';
