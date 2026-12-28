@@ -151,7 +151,7 @@ function tajweedHTML(markup) {
       chars[k].rule = null;
       let x = k + 1;
       while (x < chars.length && TJ_JOIN.test(chars[x].c)) { chars[x].rule = null; x += 1; }
-    } else if (chars[k].c === '\u0670') {
+    } else if (chars[k].c === '\u0670' || chars[k].c === '\u0672' || chars[k].c === '\u066e') {
       plainCluster(k);
     }
   }
