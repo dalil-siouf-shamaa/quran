@@ -110,6 +110,9 @@ const TJ_RULES = [
 const TJ_JOIN = /[\u0610-\u061A\u0640\u064B-\u065F\u0670\u06D6-\u06ED\u08D3-\u08FF\uFEFF\u200c]/;
 
 function tajweedHTML(markup) {
+  // The tajweed edition uses two old orthographic forms (U+0672, U+066E) that the mushaf
+  // font has no glyph for; the canonical Uthmani text writes them as U+0670 and beh.
+  markup = markup.replace(/\u0672/g, '\u0670').replace(/\u066e/g, '\u0628');
   const chars = [];
   const stack = [];
   let i = 0;
