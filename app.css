@@ -349,3 +349,32 @@ select:focus, input:focus { outline: 2px solid var(--accent-line); outline-offse
 }
 .step-t { font-weight: 700; font-size: 16px; }
 .step-d { font-size: 15px; line-height: 1.85; color: #3c4a44; margin-top: 2px; }
+
+/* ---------- dark theme ---------- */
+html[data-theme="dark"] {
+  --bg: #0b1220;
+  --bg-2: #0e1727;
+  --card: #141d2d;
+  --text: #eef3fa;
+  --muted: #93a3b8;
+  --line: #22304a;
+  --shadow: 0 2px 6px rgba(0,0,0,.3), 0 12px 28px rgba(0,0,0,.35);
+}
+html[data-theme="dark"] body { background: linear-gradient(180deg, #0b1220 0%, #0e1727 100%); background-attachment: fixed; }
+html[data-theme="dark"] .topbar { background: rgba(11,18,32,.9); border-bottom-color: var(--line); }
+html[data-theme="dark"] .tabbar { background: rgba(16,24,38,.96); border-top-color: var(--line); }
+html[data-theme="dark"] .tabbar a .dot { background: #1b2740; }
+html[data-theme="dark"] .tabbar a .dot svg { stroke: #7f90a8; }
+html[data-theme="dark"] .card, html[data-theme="dark"] .list, html[data-theme="dark"] .prow, html[data-theme="dark"] .tile { background: var(--card); border-color: var(--line); }
+html[data-theme="dark"] .quran { background: #101a29; color: #f4f1e6; }
+html[data-theme="dark"] .ayah .num { background: #1b2740; border-color: #2b3c5c; }
+html[data-theme="dark"] .chip, html[data-theme="dark"] select, html[data-theme="dark"] input, html[data-theme="dark"] .count-btn, html[data-theme="dark"] .btn.ghost { background: #182338; border-color: var(--line); color: var(--text); }
+html[data-theme="dark"] .dhikr .fadl { background: #2a2416; color: #e8d9b0; }
+html[data-theme="dark"] .step-d { color: #c9d4e4; }
+html[data-theme="dark"] .ayah-actions, html[data-theme="dark"] .player { background: #141d2d; border-color: var(--line); }
+html[data-theme="dark"] .hero { box-shadow: 0 14px 30px rgba(0,0,0,.4); }
+
+/* theme toggle */
+.theme-btn { font-size: 17px; }
+.tile.hajj { --t-c: #9a6b1f; --t-soft: #f7ecd8; }
+html[data-theme="dark"] .tile.hajj { --t-c: #e0b25e; --t-soft: #2a2416; }
