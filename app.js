@@ -384,6 +384,8 @@ function router() {
   const route = parts[0] || 'home';
   const staleBar = document.querySelector('.ayah-actions');
   if (staleBar) staleBar.remove();
+  const staleToast = document.querySelector('.flash');
+  if (staleToast) staleToast.remove();
   window.scrollTo(0, 0);
   const hidePlayer = !$('#player').hidden && route !== 'surah' && route !== 'listen';
   if (hidePlayer) { stopAudio(); showPlayer(false); }
