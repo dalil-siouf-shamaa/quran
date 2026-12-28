@@ -398,6 +398,7 @@ function router() {
   if (route === 'calendar') return viewCalendar();
   if (route === 'teach') return parts[1] ? viewTeach(parts[1]) : viewTeachList();
   if (route === 'hajj') return viewHajj(parts[1]);
+  if (route === 'ruqya') return viewRuqya();
   if (route === 'about') return viewAbout();
   return viewHome();
 }
@@ -471,6 +472,7 @@ function viewHome() {
     tile('calendar', '#/calendar', icCalendar, 'التقويم', 'هجري وميلادي والمناسبات') +
     tile('teach', '#/teach', icTeach, 'التعليم', 'الوضوء والغسل والصلاة') +
     tile('hajj', '#/hajj', icHajj, 'الحج والعمرة', 'خطوات وأدعية') +
+    tile('ruqya', '#/ruqya', icAdhkar, 'الرقية الشرعية', 'آيات الشفاء') +
     tile('radio', '#/radio', icRadio, 'الإذاعة', 'بث قرآني مباشر') +
     '</div>';
 
@@ -554,6 +556,83 @@ function searchAyahs(nq, limit) {
 /* ============================================================
    SURAH READER
    ============================================================ */
+
+function flash(msg) {
+  const old = $('#flash'); if (old) old.remove();
+  const d = document.createElement('div');
+  d.id = 'flash'; d.className = 'flash'; d.textContent = msg;
+  document.body.appendChild(d);
+  setTimeout(() => d.remove(), 2200);
+}
+
+async function downloadSurah(n) {
+  const btn = $('#dl-btn');
+  if (!btn) return;
+  if (!('caches' in window)) { btn.textContent = 'التحميل غير مدعوم هنا'; return; }
+  const total = state.quran.surahs[n - 1].ayahs.length;
+  let cache;
+  try { cache = await caches.open('quran-audio'); } catch (e) { btn.textContent = 'تعذر التحميل'; return; }
+  let done = 0, ok = 0;
+  btn.classList.add('on');
+  for (let a = 1; a <= total; a++) {
+    const url = audioURL(n, a);
+    try {
+      const hit = await cache.match(url);
+      if (!hit) {
+        const res = await fetch(url, { mode: 'cors' });
+        if (res && res.ok) { await cache.put(url, res.clone()); ok++; }
+      } else ok++;
+    } catch (e) {}
+    done++;
+    if (done === 1 || done % 3 === 0 || done === total) btn.textContent = 'تحميل ' + ar(done) + '/' + ar(total);
+  }
+  btn.textContent = 'محملة ✓';
+  flash('اتحملت ' + ar(ok) + ' آية — تقدر تسمع السورة من غير نت');
+  setTimeout(() => { btn.textContent = 'تحميل السورة'; btn.classList.remove('on'); }, 2600);
+}
+
+const RUQYA = [
+  { t: 'الفاتحة', s: 1, from: 1, to: 7 },
+  { t: 'آية الكرسي', s: 2, from: 255, to: 255 },
+  { t: 'خواتيم سورة البقرة', s: 2, from: 285, to: 286 },
+  { t: 'سورة الأعراف — الآية ٥٤', s: 7, from: 54, to: 54 },
+  { t: 'سورة المؤمنون — ١١٥ إلى ١١٨', s: 23, from: 115, to: 118 },
+  { t: 'سورة الجن — الآية ٣', s: 72, from: 3, to: 3 },
+  { t: 'سورة الإخلاص', s: 112, from: 1, to: 4 },
+  { t: 'سورة الفلق', s: 113, from: 1, to: 5 },
+  { t: 'سورة الناس', s: 114, from: 1, to: 6 },
+];
+
+function viewRuqya() {
+  setChrome('ruqya', 'الرقية الشرعية', true, '');
+  document.title = 'الرقية الشرعية';
+  $('#back').onclick = () => { if (history.length > 1) history.back(); else location.hash = '#/'; };
+  const parts = RUQYA.map((r) => {
+    const su = state.quran.surahs[r.s - 1];
+    if (!su) return '';
+    let txt = '';
+    for (let a = r.from; a <= r.to; a++) {
+      const t = su.ayahs[a - 1];
+      if (!t) continue;
+      txt += '<span class="ayah" data-a="' + a + '">' + esc(t) + ' <span class="num">' + ar(a) + '</span></span> ';
+    }
+    return '<div class="card ruqya-card"><div class="ruqya-t">' + esc(r.t) + '</div>' +
+      '<div class="quran ruqya-text" style="border:0;box-shadow:none;background:transparent;padding:0">' + txt + '</div>' +
+      '<div class="row" style="gap:8px;margin-top:10px">' +
+      '<a class="btn small ghost" href="#/surah/' + r.s + '?a=' + r.from + '">افتح في المصحف</a>' +
+      '<button class="btn small" data-play="' + r.s + ':' + r.from + '">استمع</button></div></div>';
+  }).join('');
+  $('#app').innerHTML =
+    '<div class="reader-head"><div class="sname">الرقية الشرعية</div>' +
+    '<div class="smeta">من القرآن الكريم — تُقرأ على المريض أو على نفسه</div></div>' +
+    '<div class="card" style="padding:14px"><p style="margin:0;color:var(--muted);font-size:14px">' +
+    'اقرأ الآيات بنيّة الشفاء، وامسح بها موضع الألم، وكرّر ما تيسّر. المحتوى هنا آيات قرآنية بنص المصحف فقط.</p></div>' +
+    parts;
+  $$('[data-play]').forEach((b) => {
+    b.onclick = () => { const [s, a] = b.dataset.play.split(':').map(Number); playAyah(s, a); };
+  });
+}
+
 function viewSurah(n, q) {
   const surah = state.quran.surahs[n - 1];
   if (!surah) { location.hash = '#/'; return; }
@@ -574,7 +653,9 @@ function viewSurah(n, q) {
     (surah.n !== 1 && surah.n !== 9 ? '<div class="basmala">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>' : '') +
     '<div class="reader-tools">' +
     '<button class="chip tj-toggle' + (settings.tajweed ? ' on' : '') + '" id="tj-toggle">التجويد الملوّن</button>' +
-    '<button class="chip" id="tj-legend-btn">مفتاح الألوان</button></div>' +
+    '<button class="chip" id="tj-legend-btn">مفتاح الألوان</button>' +
+    '<button class="chip" id="hifz-btn">وضع الحفظ</button>' +
+    '<button class="chip" id="dl-btn">تحميل السورة</button></div>' +
     '<div class="tj-legend" id="tj-legend" hidden>' + legendHTML() + '</div>' +
     '<div class="quran" id="quran">' + ayahsHTML + '</div>' +
     '<div class="row" style="justify-content:space-between;margin:18px 0">' + prev + next + '</div>';
@@ -594,9 +675,20 @@ function viewSurah(n, q) {
     refreshReader();
   };
   $('#tj-legend-btn').onclick = () => { const l = $('#tj-legend'); l.hidden = !l.hidden; };
+  $('#hifz-btn').onclick = () => {
+    const box = $('#quran');
+    const on = box.classList.toggle('hifz');
+    $('#hifz-btn').classList.toggle('on', on);
+    $$('.ayah.shown').forEach((x) => x.classList.remove('shown'));
+    if (on) flash('وضع الحفظ: اضغط على أي آية تكشفها');
+  };
+  $('#dl-btn').onclick = () => downloadSurah(surah.n);
 
   $$('.ayah').forEach((el) => {
-    el.addEventListener('click', () => {
+    el.addEventListener('click', (ev) => {
+      if (el.closest('#quran.hifz') && !el.classList.contains('shown')) {
+        ev.stopPropagation(); el.classList.add('shown'); return;
+      }
       const a = +el.dataset.a;
       $$('.ayah.sel').forEach((x) => x.classList.remove('sel'));
       el.classList.add('sel');
