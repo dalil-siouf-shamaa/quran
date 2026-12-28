@@ -804,3 +804,6 @@ html[data-theme="dark"] .misbaha-core { background: radial-gradient(circle at 50
 .hitem { display: block; padding: 0; border-bottom: 0; }
 .hmini { font-size: 12px; color: var(--muted); margin: 10px 2px 4px; }
 .tb-total { color: var(--accent); }
+
+/* list rows: keep the title and the meta line on separate lines */
+.list .name, .list .meta { display: block; }
