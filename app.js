@@ -474,24 +474,34 @@ function viewHome() {
   const icPrayer = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>';
   const icQibla = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg>';
   const icAdhkar = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.8"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M18.4 5.6L17 7M7 17l-1.4 1.4"/></svg>';
-  const icTasbih = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="6.6" r="1.1"/><circle cx="17" cy="12" r="1.1"/><circle cx="12" cy="17.4" r="1.1"/><circle cx="7" cy="12" r="1.1"/></svg>';
+  const icTasbih = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="10.5" r="6.6" stroke-dasharray="0.1 3.3" stroke-width="2.6" stroke-linecap="round"/><path d="M12 17.4v3.4"/><path d="M10.6 20.8h2.8"/></svg>';
   const icCalendar = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="6" width="16" height="14" rx="3"/><path d="M8 3.5v4M16 3.5v4M4 11h16"/></svg>';
   const icTeach = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4H19v16H6.5A2.5 2.5 0 0 0 4 22z"/><path d="M8 9h7M8 13h5"/></svg>';
   const icHajj = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 4.5v9L12 21l-7-4.5v-9z"/><path d="M12 12l7-4.5M12 12v9M12 12L5 7.5"/></svg>';
   const icRadio = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="2.2"/><path d="M8.2 8.2a5.4 5.4 0 0 0 0 7.6M15.8 15.8a5.4 5.4 0 0 0 0-7.6M5.4 5.4a9.4 9.4 0 0 0 0 13.2M18.6 18.6a9.4 9.4 0 0 0 0-13.2"/></svg>';
 
-  const tiles = '<div class="tiles">' +
-    tile('listen', '#/listen', icListen, 'التلاوات', '٨ شيوخ • آية بآية') +
-    tile('prayer', '#/prayer', icPrayer, 'مواقيت الصلاة', 'لأي دولة') +
-    tile('qibla', '#/qibla', icQibla, 'القبلة', 'اتجاه الكعبة') +
-    tile('adhkar', '#/adhkar', icAdhkar, 'الأذكار', 'صباح ومساء و١٣٣ بابًا') +
-    tile('tasbih', '#/tasbih', icTasbih, 'المسبحة', 'عدّاد تسبيح بلمسة') +
-    tile('calendar', '#/calendar', icCalendar, 'التقويم', 'هجري وميلادي والمناسبات') +
-    tile('teach', '#/teach', icTeach, 'التعليم', 'الوضوء والغسل والصلاة') +
-    tile('hajj', '#/hajj', icHajj, 'الحج والعمرة', 'خطوات وأدعية') +
-    tile('hadith', '#/hadith', icTeach, 'الأحاديث', 'مرتبة بالباب') +
-    tile('ruqya', '#/ruqya', icAdhkar, 'الرقية الشرعية', 'آيات الشفاء') +
-    tile('radio', '#/radio', icRadio, 'الإذاعة', 'بث قرآني مباشر') +
+  const icHadith = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5h9.5A2.5 2.5 0 0 1 17 7v13H7.5A2.5 2.5 0 0 1 5 17.5z"/><path d="M17 7h2v13h-2"/><path d="M8.5 8.5h5M8.5 12h5M8.5 15.5h3"/></svg>';
+  const icRuqya = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v6c0 4.2-2.9 7.6-7 9-4.1-1.4-7-4.8-7-9V6z"/><path d="M13.2 9.4a2.7 2.7 0 1 0 0 5.2 3.3 3.3 0 1 1 0-5.2z"/></svg>';
+  const icMushaf = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5C10.2 5 7.6 4.3 4.5 4.5v13c3.1-.2 5.7.5 7.5 2 1.8-1.5 4.4-2.2 7.5-2v-13c-3.1-.2-5.7.5-7.5 2z"/><path d="M12 6.5v13"/></svg>';
+
+  const gtile = (href, icon, title, desc) =>
+    '<a class="gtile" href="' + href + '"><span class="gt-ic">' + icon + '</span>' +
+    '<span class="gt-t">' + title + '</span><span class="gt-d">' + desc + '</span></a>';
+
+  const tiles = '<div class="gt-head"><span class="gt-line"></span><span class="gt-k">الأقسام</span><span class="gt-line"></span></div>' +
+    '<div class="gtiles">' +
+    gtile('#/surah/1', icMushaf, 'المصحف', '١١٤ سورة كاملة') +
+    gtile('#/listen', icListen, 'التلاوات', '٨ شيوخ • آية بآية') +
+    gtile('#/prayer', icPrayer, 'مواقيت الصلاة', 'لأي دولة') +
+    gtile('#/qibla', icQibla, 'القبلة', 'اتجاه الكعبة') +
+    gtile('#/adhkar', icAdhkar, 'الأذكار', 'صباح ومساء') +
+    gtile('#/tasbih', icTasbih, 'المسبحة', 'عدّاد بلمسة') +
+    gtile('#/radio', icRadio, 'بث قرآني', 'محطات مباشرة') +
+    gtile('#/hadith', icHadith, 'الأحاديث', 'مرتبة بالباب') +
+    gtile('#/ruqya', icRuqya, 'الرقية الشرعية', 'آيات الشفاء') +
+    gtile('#/calendar', icCalendar, 'التقويم', 'هجري وميلادي') +
+    gtile('#/teach', icTeach, 'التعليم', 'وضوء وصلاة') +
+    gtile('#/hajj', icHajj, 'الحج والعمرة', 'خطوات وأدعية') +
     '</div>';
 
   const search = '<div class="searchbar"><input type="search" id="qsearch" placeholder="ابحث في أسماء السور أو في الآيات" aria-label="بحث"></div>';
