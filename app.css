@@ -948,3 +948,70 @@ html[data-theme="dark"] .gtile::before { background: radial-gradient(120% 70% at
 html[data-theme="dark"] .gt-ic { color: #E3C287; background: radial-gradient(circle at 32% 24%, #2C2A1E, #1B223A); border-color: rgba(227,194,135,.34); box-shadow: none; }
 html[data-theme="dark"] .gt-t { color: #F3E8D0; }
 html[data-theme="dark"] .gt-d { color: #A99C82; }
+
+/* ---------- v6: mushaf hub (edition picker + surah index) ---------- */
+a.chip { text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }
+
+.mf-hero {
+  position: relative; overflow: hidden; text-align: center; padding: 20px 16px 18px; border-radius: 22px; margin-bottom: 4px;
+  background: linear-gradient(180deg, #FFFDF7, #F8F0DE);
+  border: 1px solid rgba(201,164,94,.34);
+  box-shadow: 0 2px 4px rgba(120,90,30,.05), 0 10px 22px rgba(120,90,30,.07);
+}
+.mf-hero .mf-k { font-family: 'Amiri Quran', serif; font-size: 27px; color: #8A6A2C; line-height: 1.6; }
+.mf-hero .mf-s { font-size: 12.5px; color: #8A7A5E; margin-top: 4px; line-height: 1.6; }
+.mf-orn { display: flex; align-items: center; gap: 8px; justify-content: center; margin: 6px auto 6px; max-width: 200px; }
+.mf-orn span { flex: 1; height: 1px; background: linear-gradient(90deg, transparent, rgba(176,138,69,.6), transparent); }
+.mf-orn i { font-style: normal; font-size: 10px; color: #B08A45; }
+
+.meds { display: grid; gap: 10px; margin: 0 0 2px; }
+@media (min-width: 560px) { .meds { grid-template-columns: repeat(3, 1fr); } }
+.med {
+  display: block; width: 100%; text-align: right; font: inherit; cursor: pointer;
+  padding: 13px 14px; border-radius: 18px;
+  background: linear-gradient(180deg, #ffffff, #FBF5E9);
+  border: 1px solid rgba(201,164,94,.34);
+  box-shadow: 0 1px 2px rgba(120,90,30,.05);
+  transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease;
+}
+.med:active { transform: scale(.985); }
+.med-t { display: block; font-size: 15.5px; font-weight: 700; color: #2A2113; }
+.med-d { display: block; font-size: 11.5px; color: #8A7A5E; line-height: 1.5; margin-top: 4px; }
+.med.on {
+  border-color: #B08A45;
+  background: linear-gradient(180deg, #FFFBF0, #F7EBD2);
+  box-shadow: 0 0 0 2px rgba(227,194,135,.42), 0 8px 18px rgba(120,90,30,.10);
+}
+.med.on .med-t { color: #7A5C22; }
+.med.on .med-t::after { content: ' ✓'; color: #B08A45; }
+
+html[data-theme="dark"] .mf-hero { background: linear-gradient(180deg, rgba(24,32,58,.96), rgba(15,21,42,.96)); border-color: rgba(227,194,135,.26); }
+html[data-theme="dark"] .mf-hero .mf-k { color: #E3C287; }
+html[data-theme="dark"] .mf-hero .mf-s { color: #A99C82; }
+html[data-theme="dark"] .mf-orn span { background: linear-gradient(90deg, transparent, rgba(227,194,135,.55), transparent); }
+html[data-theme="dark"] .mf-orn i { color: #E3C287; }
+html[data-theme="dark"] .med { background: linear-gradient(180deg, rgba(24,32,58,.96), rgba(15,21,42,.96)); border-color: rgba(227,194,135,.26); }
+html[data-theme="dark"] .med-t { color: #F3E8D0; }
+html[data-theme="dark"] .med-d { color: #A99C82; }
+html[data-theme="dark"] .med.on { border-color: #E3C287; background: linear-gradient(180deg, rgba(46,42,26,.9), rgba(24,28,44,.95)); box-shadow: 0 0 0 2px rgba(227,194,135,.28); }
+html[data-theme="dark"] .med.on .med-t { color: #F1D9A4; }
+
+.ed-row { display: flex; gap: 8px; margin: 12px 0 0; }
+.ed-row .ed-chip { flex: 1; text-align: center; }
+.reader-tools { flex-wrap: wrap; }
+.reader-tools .chip { flex: 0 1 auto; white-space: nowrap; font-size: 13.5px; padding: 8px 12px; }
+
+/* simple edition: one card per ayah, same Uthmani text */
+.quran.ed-simple { background: transparent; border: 0; box-shadow: none; padding: 0; text-align: right; line-height: 1.95; }
+.quran.ed-simple .ayah {
+  display: block; background: var(--card); border: 1px solid var(--line); border-radius: 16px;
+  padding: 12px 14px; margin: 0 0 10px; box-shadow: 0 1px 2px rgba(16,24,48,.04);
+}
+html[data-theme="dark"] .quran.ed-simple .ayah { background: #0D1730; border-color: rgba(227,194,135,.16); }
+.quran.ed-simple .ayah.sel, .quran.ed-simple .ayah.playing { border-color: var(--accent); }
+
+/* surah index rows: compact two-line rows */
+#surah-list a { padding: 10px 14px; gap: 10px; line-height: 1.45; }
+#surah-list .name { font-size: 16.5px; line-height: 1.5; }
+#surah-list .meta { font-size: 12px; line-height: 1.5; white-space: nowrap; }
+#surah-list .num-badge { flex: 0 0 34px; width: 34px; height: 34px; font-size: 13px; }
