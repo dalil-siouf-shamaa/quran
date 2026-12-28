@@ -401,6 +401,7 @@ function router() {
   if (route === 'teach') return parts[1] ? viewTeach(parts[1]) : viewTeachList();
   if (route === 'hajj') return viewHajj(parts[1]);
   if (route === 'ruqya') return viewRuqya();
+  if (route === 'hadith') return parts[1] ? viewHadithChapter(parts[1]) : viewHadithList();
   if (route === 'about') return viewAbout();
   return viewHome();
 }
@@ -474,6 +475,7 @@ function viewHome() {
     tile('calendar', '#/calendar', icCalendar, 'التقويم', 'هجري وميلادي والمناسبات') +
     tile('teach', '#/teach', icTeach, 'التعليم', 'الوضوء والغسل والصلاة') +
     tile('hajj', '#/hajj', icHajj, 'الحج والعمرة', 'خطوات وأدعية') +
+    tile('hadith', '#/hadith', icTeach, 'الأحاديث', 'مرتبة بالباب') +
     tile('ruqya', '#/ruqya', icAdhkar, 'الرقية الشرعية', 'آيات الشفاء') +
     tile('radio', '#/radio', icRadio, 'الإذاعة', 'بث قرآني مباشر') +
     '</div>';
@@ -604,6 +606,87 @@ const RUQYA = [
   { t: 'سورة الفلق', s: 113, from: 1, to: 5 },
   { t: 'سورة الناس', s: 114, from: 1, to: 6 },
 ];
+
+/* ============================================================
+   HADITH LIBRARY (chapter-based)
+   ============================================================ */
+async function loadHadith() {
+  if (state.hadith) return state.hadith;
+  try {
+    const r = await fetch('hadith.json');
+    state.hadith = await r.json();
+  } catch (e) {
+    state.hadith = { chapters: [] };
+  }
+  return state.hadith;
+}
+
+function hadithCard(ch, it) {
+  return '<div class="card hcard">' +
+    '<div class="htext">' + esc(it.t).replace(/\uFDFA/g, 'صلى الله عليه وسلم').replace(/[\u0610-\u061A\u06D6-\u06DC\u06DF-\u06E8\u06EA-\u06ED\u200E\u200F]/g, '') + '</div>' +
+    '<div class="hfoot"><span class="href">' + esc(ch.src) + ' • ' + ar(it.n) + '</span>' +
+    '<button class="btn small ghost" data-copy="' + esc(ch.src + ' — ' + it.n) + '">نسخ</button></div>' +
+    '</div>';
+}
+
+function wireHadithCards() {
+  $$('.hcard [data-copy]').forEach((b) => {
+    b.onclick = () => {
+      const card = b.closest('.hcard');
+      const text = (card.querySelector('.htext').textContent || '') + '\n' + b.dataset.copy;
+      if (navigator.clipboard) navigator.clipboard.writeText(text);
+      b.textContent = 'تم النسخ';
+      setTimeout(() => { b.textContent = 'نسخ'; }, 900);
+    };
+  });
+}
+
+async function viewHadithList() {
+  setChrome('hadith', 'مكتبة الأحاديث', false, '');
+  document.title = 'مكتبة الأحاديث';
+  $('#app').innerHTML = '<p class="muted small" style="text-align:center;margin:24px 0">جاري التحميل…</p>';
+  const data = await loadHadith();
+  if (!data.chapters.length) { $('#app').innerHTML = '<div class="card"><p style="margin:0">تعذر تحميل الأحاديث. اتأكد من الاتصال وجرب تاني.</p></div>'; return; }
+  const rows = data.chapters.map((c) => (
+    '<a href="#/hadith/' + c.id + '"><span class="num-badge">' + ar(c.items.length) + '</span>' +
+    '<span style="flex:1"><span class="name">' + esc(c.title) + '</span>' +
+    '<span class="meta">' + esc(c.src) + ' • كتاب ' + ar(c.book) + '</span></span>' +
+    '<span class="muted">›</span></a>'
+  )).join('');
+  $('#app').innerHTML =
+    '<div class="searchbar"><input type="search" id="hsearch" placeholder="ابحث في الأحاديث" aria-label="بحث في الأحاديث"></div>' +
+    '<div class="list" id="hlist">' + rows + '</div>' +
+    '<p class="muted small" style="text-align:center;margin:16px 0">النصوص من صحيح البخاري وصحيح مسلم بأرقام الأحاديث، مرتبة بالباب.</p>';
+
+  const input = $('#hsearch');
+  input.addEventListener('input', () => {
+    const nq = normalize(input.value.trim());
+    if (!nq) { $('#hlist').innerHTML = rows; return; }
+    const hits = [];
+    data.chapters.forEach((c) => c.items.forEach((it) => {
+      if (normalize(it.t).includes(nq)) hits.push({ c, it });
+    }));
+    $('#hlist').innerHTML = hits.length
+      ? hits.slice(0, 40).map((h) => '<div class="item hitem"><div class="hmini">' + esc(h.c.title) + '</div>' + hadithCard(h.c, h.it) + '</div>').join('')
+      : '<div class="item muted">مفيش نتائج</div>';
+    wireHadithCards();
+  });
+}
+
+async function viewHadithChapter(id) {
+  const data = await loadHadith();
+  const ch = data.chapters.find((c) => c.id === id);
+  if (!ch) { location.hash = '#/hadith'; return; }
+  setChrome('hadith', ch.title, true, '');
+  document.title = ch.title;
+  $('#back').onclick = () => { location.hash = '#/hadith'; };
+  $('#app').innerHTML =
+    '<div class="reader-head"><div class="sname">' + esc(ch.title) + '</div>' +
+    '<div class="smeta">' + esc(ch.src) + ' • كتاب ' + ar(ch.book) + ' • ' + ar(ch.items.length) + ' حديثًا</div></div>' +
+    ch.items.map((it) => hadithCard(ch, it)).join('') +
+    '<p class="muted small" style="text-align:center;margin:18px 0">المصدر: ' + esc(ch.src) + ' — الأرقام كما في النسخة المطبوعة.</p>';
+  wireHadithCards();
+}
 
 function viewRuqya() {
   setChrome('ruqya', 'الرقية الشرعية', true, '');
@@ -1203,7 +1286,7 @@ function viewTasbih() {
       '<button class="chip' + (st.target === 100 ? ' on' : '') + '" data-t="100">١٠٠</button>' +
       '<button class="chip" id="tb-reset">تصفير</button>' +
     '</div>' +
-    '<p class="muted small" style="text-align:center;margin:10px 0 0">العدد بيتحفظ لوحدها لو قفلت التطبيق • إجمالي النهارده: <b id="tb-total">' + ar(st.total) + '</b></p>';
+    '<p class="muted small" style="text-align:center;margin:10px 0 0">العدد بيتحفظ لوحده لو قفلت التطبيق • إجمالي النهارده: <b id="tb-total" class="tb-total">' + (st.total ? ar(st.total) + ' تسبيحة' : 'لسه ما بدأتش') + '</b></p>';
 
   paintBeads(st.count);
   const btn = $('#tasbih-btn');
@@ -1216,7 +1299,7 @@ function viewTasbih() {
       buzz([30, 40, 60]);
       btn.classList.add('done');
       setTimeout(() => btn.classList.remove('done'), 450);
-      $('#tb-total').textContent = ar(s.total);
+      $('#tb-total').textContent = ar(s.total) + ' تسبيحة';
     } else {
       buzz(12);
     }
