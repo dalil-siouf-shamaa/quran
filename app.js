@@ -187,7 +187,7 @@ function initPlayerControls() {
 
 /* ---------- top bar / tabs ---------- */
 const TITLES = {
-  home: 'القرآن الكريم', surah: 'المصحف', listen: 'التلاوات', prayer: 'المواقيت',
+  home: 'مصحفي', surah: 'المصحف', listen: 'التلاوات', prayer: 'المواقيت',
   qibla: 'القبلة', adhkar: 'الأذكار', tasbih: 'المسبحة', radio: 'الإذاعة', calendar: 'التقويم', teach: 'التعليم', hajj: 'الحج والعمرة', about: 'عن التطبيق',
 };
 
@@ -245,13 +245,13 @@ window.addEventListener('hashchange', router);
    HOME
    ============================================================ */
 function viewHome() {
-  setChrome('home', 'القرآن الكريم', false, '');
+  setChrome('home', 'مصحفي', false, '');
   const last = store.get('lastRead', null);
   const surahs = state.quran.surahs;
 
   let hero = '<div class="hero">' +
     '<div class="basmala">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>' +
-    '<h2>القرآن الكريم</h2>' +
+    '<h2>مصحفي</h2>' +
     '<div class="sub">مصحف كامل • تلاوات • مواقيت الصلاة والقبلة • أذكار</div>' +
     '<div class="hero-grid">';
   if (last) {
@@ -1206,7 +1206,7 @@ function viewAbout() {
   setChrome('about', 'عن التطبيق', true, '');
   $('#back').onclick = () => { if (history.length > 1) history.back(); else location.hash = '#/'; };
   $('#app').innerHTML =
-    '<div class="card"><h2 style="margin-top:0">القرآن الكريم</h2>' +
+    '<div class="card"><h2 style="margin-top:0">مصحفي</h2>' +
     '<p>تطبيق مجاني بالكامل، بدون إعلانات وبدون تتبع وبدون تسجيل. يشتغل على الموبايل ويمكن تثبيته على الشاشة الرئيسية من قايمة المتصفح («إضافة إلى الشاشة الرئيسية»).</p>' +
     '<p class="muted small">الإصدار الأول: المصحف كامل، تلاوات لثمانية شيوخ، مواقيت الصلاة والقبلة، وأذكار الصباح والمساء مع بقية أبواب حصن المسلم.</p></div>' +
 
