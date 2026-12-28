@@ -1,4 +1,4 @@
-const CACHE = 'quran-v12';
+const CACHE = 'quran-v14';
 const ASSETS = [
   './',
   './index.html',
@@ -12,6 +12,7 @@ const ASSETS = [
   './uthmanic-hafs.woff2',
   './manifest.webmanifest',
   './logo-192.png',
+  './logo.svg',
   './logo-512.png',
 ];
 
@@ -31,7 +32,15 @@ self.addEventListener('fetch', (e) => {
   const req = e.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
-  if (url.origin !== location.origin) return; // audio + prayer API go straight to the network
+  if (url.origin !== location.origin) {
+    // downloaded recitations: serve from cache first so listening works offline
+    if (/\.mp3$/i.test(url.pathname) || req.destination === 'audio') {
+      e.respondWith(
+        caches.open('quran-audio').then((c) => c.match(req).then((hit) => hit || fetch(req)))
+      );
+    }
+    return; // other cross-origin (prayer API) goes straight to the network
+  }
   e.respondWith(
     caches.match(req).then((hit) => {
       if (hit) return hit;
