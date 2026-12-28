@@ -127,6 +127,7 @@ function updatePlayerBar() {
 }
 
 function playAyah(s, a) {
+  if (typeof radioPlaying !== 'undefined' && radioPlaying) stopRadio();
   player.surah = s; player.ayah = a;
   audio.src = audioURL(s, a);
   audio.play().then(() => {
@@ -153,6 +154,10 @@ audio.addEventListener('ended', () => {
   const surah = state.quran.surahs[player.surah - 1];
   if (player.ayah < surah.ayahs.length) {
     playAyah(player.surah, player.ayah + 1);
+  } else if (player.surah < 114 && store.get('continuous', true)) {
+    // continuous mode: carry on into the next surah
+    playAyah(player.surah + 1, 1);
+    if (location.hash.indexOf('#/surah/') === 0) location.hash = '#/surah/' + (player.surah) ;
   } else {
     player.playing = false;
     updatePlayerBar();
@@ -162,6 +167,7 @@ audio.addEventListener('ended', () => {
 
 function initPlayerControls() {
   $('#p-play').addEventListener('click', () => {
+    if (radioPlaying) { stopRadio(); showPlayer(false); return; }
     if (player.playing) { stopAudio(); return; }
     if (player.surah && player.ayah) playAyah(player.surah, player.ayah);
   });
@@ -174,6 +180,7 @@ function initPlayerControls() {
   });
   $('#p-close').addEventListener('click', () => {
     stopAudio();
+    if (radioPlaying) stopRadio();
     showPlayer(false);
   });
 }
@@ -181,7 +188,7 @@ function initPlayerControls() {
 /* ---------- top bar / tabs ---------- */
 const TITLES = {
   home: 'القرآن الكريم', surah: 'المصحف', listen: 'التلاوات', prayer: 'المواقيت',
-  qibla: 'القبلة', adhkar: 'الأذكار', tasbih: 'المسبحة', about: 'عن التطبيق',
+  qibla: 'القبلة', adhkar: 'الأذكار', tasbih: 'المسبحة', radio: 'الإذاعة', calendar: 'التقويم', teach: 'التعليم', about: 'عن التطبيق',
 };
 
 function setChrome(route, title, showBack, actionsHTML) {
@@ -222,6 +229,9 @@ function router() {
   if (route === 'qibla') return viewQibla();
   if (route === 'adhkar') return parts[1] != null ? viewAdhkarCat(parseInt(parts[1], 10)) : viewAdhkarList();
   if (route === 'tasbih') return viewTasbih();
+  if (route === 'radio') return viewRadio();
+  if (route === 'calendar') return viewCalendar();
+  if (route === 'teach') return parts[1] ? viewTeach(parts[1]) : viewTeachList();
   if (route === 'about') return viewAbout();
   return viewHome();
 }
@@ -886,6 +896,212 @@ function viewTasbih() {
     store.set('tasbih', s);
     $('#tb-count').textContent = ar(0);
   });
+}
+
+/* ============================================================
+   RADIO
+   ============================================================ */
+const RADIO = [
+  { id: 'quran-live', name: 'إذاعة قرآنية — بث مباشر', url: 'https://n0e.radiojar.com/8s5u5tpdtwzuv', d: 'بث متواصل' },
+  { id: 'tarateel', name: 'إذاعة ترتيل', url: 'https://Qurango.net/radio/tarateel', d: 'تلاوات متواصلة' },
+  { id: 'ajamy', name: 'إذاعة أحمد العجمي', url: 'https://Qurango.net/radio/ahmad_alajmy', d: 'قارئ واحد على مدار اليوم' },
+];
+const radioAudio = new Audio();
+radioAudio.preload = 'none';
+let radioPlaying = null;
+
+function stopRadio() {
+  try { radioAudio.pause(); radioAudio.removeAttribute('src'); } catch (e) {}
+  radioPlaying = null;
+}
+
+function playStation(st) {
+  stopAudio();
+  radioAudio.src = st.url;
+  radioAudio.play().then(() => {
+    radioPlaying = st;
+    showPlayer(true);
+    $('#p-title').textContent = st.name;
+    $('#p-sub').textContent = 'بث مباشر';
+    $('#p-play').textContent = '❚❚';
+  }).catch(() => {
+    $('#p-title').textContent = st.name;
+    $('#p-sub').textContent = 'تعذر فتح البث — جرب تاني';
+    showPlayer(true);
+  });
+}
+
+function viewRadio() {
+  setChrome('radio', 'الإذاعة', false, '');
+  const list = RADIO.map((s) => (
+    '<a href="#" data-st="' + s.id + '">' +
+      '<span class="num-badge"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="2.2"/><path d="M8.2 8.2a5.4 5.4 0 0 0 0 7.6M15.8 15.8a5.4 5.4 0 0 0 0-7.6M5.4 5.4a9.4 9.4 0 0 0 0 13.2M18.6 18.6a9.4 9.4 0 0 0 0-13.2"/></svg></span>' +
+      '<span style="flex:1"><span class="name">' + esc(s.name) + '</span><br><span class="meta">' + esc(s.d) + '</span></span>' +
+      '<span class="muted">▶</span></a>'
+  )).join('');
+
+  const reciters = RECITERS.map((r) => '<button class="chip" data-r="' + r.id + '">' + esc(r.name) + '</button>').join('');
+
+  $('#app').innerHTML =
+    '<div class="card" style="background:linear-gradient(150deg,#6d5bd0 0%,#8a5bd6 60%,#a25bd6 100%);color:#fff;border:0">' +
+      '<div style="font-size:20px;font-weight:700">إذاعات مباشرة</div>' +
+      '<div style="opacity:.9;font-size:13.5px">بث متواصل — محتاج إنترنت</div>' +
+    '</div>' +
+    '<div class="list">' + list + '</div>' +
+    '<div class="section-title">تشغيل متواصل لقارئ</div>' +
+    '<div class="card"><div class="chips">' + reciters + '</div>' +
+      '<p class="muted small" style="margin:10px 0 0">اختار القارئ، والمشغّل هيكمّل السورة اللي بعدها لوحده لآخر المصحف. تقدر توقف من الشريط اللي تحت.</p>' +
+      '<button class="btn" id="start-cont" style="margin-top:10px;width:100%">ابدأ من سورة الفاتحة</button></div>';
+
+  $$('[data-st]').forEach((a) => a.addEventListener('click', (e) => {
+    e.preventDefault();
+    const st = RADIO.find((x) => x.id === a.dataset.st);
+    if (st) playStation(st);
+  }));
+  $$('[data-r]').forEach((c) => c.addEventListener('click', () => {
+    settings.reciter = c.dataset.r; saveSettings();
+    $$('[data-r]').forEach((x) => x.classList.toggle('on', x === c));
+  }));
+  $('#start-cont').addEventListener('click', () => { stopRadio(); location.hash = '#/surah/1?play=1'; });
+}
+
+/* ============================================================
+   CALENDAR
+   ============================================================ */
+const OCCASIONS = [
+  { m: 1, d: 1, t: 'رأس السنة الهجرية' },
+  { m: 1, d: 10, t: 'يوم عاشوراء (يُصام مع التاسع)' },
+  { m: 3, d: 12, t: 'المولد النبوي الشريف' },
+  { m: 7, d: 27, t: 'الإسراء والمعراج' },
+  { m: 9, d: 1, t: 'أول رمضان' },
+  { m: 9, d: 27, t: 'ليلة القدر (تُتحرّى في العشر الأواخر)' },
+  { m: 10, d: 1, t: 'عيد الفطر المبارك' },
+  { m: 12, d: 9, t: 'يوم عرفة' },
+  { m: 12, d: 10, t: 'عيد الأضحى المبارك' },
+];
+
+function hijriOf(date) {
+  try {
+    const parts = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura', {
+      day: 'numeric', month: 'numeric', year: 'numeric', timeZone: 'Africa/Cairo',
+    }).formatToParts(date);
+    const g = (t) => +(parts.find((p) => p.type === t) || {}).value;
+    return { d: g('day'), m: g('month'), y: g('year') };
+  } catch (e) { return null; }
+}
+
+const HIJRI_MONTHS = ['محرم', 'صفر', 'ربيع الأول', 'ربيع الآخر', 'جمادى الأولى', 'جمادى الآخرة', 'رجب', 'شعبان', 'رمضان', 'شوال', 'ذو القعدة', 'ذو الحجة'];
+const GREG_MONTHS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+const WEEKDAYS = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+
+function viewCalendar() {
+  setChrome('calendar', 'التقويم', true, '');
+  $('#back').onclick = () => { if (history.length > 1) history.back(); else location.hash = '#/'; };
+  const now = new Date();
+  const h = hijriOf(now);
+
+  // upcoming occasions within the next 400 days
+  const upcoming = [];
+  for (let i = 0; i < 400 && upcoming.length < 8; i++) {
+    const d = new Date(now.getTime() + i * 86400000);
+    const hd = hijriOf(d);
+    if (!hd) break;
+    const occ = OCCASIONS.find((o) => o.m === hd.m && o.d === hd.d);
+    if (occ) upcoming.push({ in: i, t: occ.t, g: d, h: hd });
+  }
+
+  const list = upcoming.map((u) => (
+    '<div class="item"><span class="num-badge">' + (u.in === 0 ? 'اليوم' : ar(u.in) + 'ي') + '</span>' +
+    '<span style="flex:1"><span class="name">' + esc(u.t) + '</span><br>' +
+    '<span class="meta">' + ar(u.g.getDate()) + ' ' + GREG_MONTHS[u.g.getMonth()] + ' ' + u.g.getFullYear() +
+    ' • ' + ar(u.h.d) + ' ' + HIJRI_MONTHS[u.h.m - 1] + ' ' + ar(u.h.y) + ' هـ</span></span></div>'
+  )).join('');
+
+  $('#app').innerHTML =
+    '<div class="card" style="text-align:center">' +
+      '<div class="muted small">' + WEEKDAYS[now.getDay()] + '</div>' +
+      '<div style="font-size:22px;font-weight:700;margin-top:2px">' + ar(now.getDate()) + ' ' + GREG_MONTHS[now.getMonth()] + ' ' + now.getFullYear() + '</div>' +
+      (h ? '<div style="color:var(--accent);font-weight:700;margin-top:4px">' + ar(h.d) + ' ' + HIJRI_MONTHS[h.m - 1] + ' ' + ar(h.y) + ' هـ</div>' : '') +
+    '</div>' +
+    '<div class="section-title">المناسبات الجاية</div>' +
+    '<div class="list">' + (list || '<div class="item muted">لا توجد مناسبات في السنة القادمة</div>') + '</div>' +
+    '<p class="muted small" style="text-align:center;margin:14px 0">التاريخ الهجري محسوب بتقويم أم القرى، وقد يختلف يومًا عن الرؤية الشرعية في بلدك.</p>';
+}
+
+/* ============================================================
+   TEACHING (prayer / wudu / ghusl)
+   ============================================================ */
+const TEACH = {
+  wudu: {
+    t: 'الوضوء',
+    d: 'خطوات الوضوء الصحيح',
+    steps: [
+      ['النية والتسمية', 'انوِ الوضوء بقلبك، وقل: «بسم الله».'],
+      ['غسل الكفين', 'اغسل كفيك ثلاث مرات قبل أن تدخلهما في الماء.'],
+      ['المضمضة', 'خذ ماءً في فمك وحرّكه ثم أخرجه، ثلاث مرات.'],
+      ['الاستنشاق', 'اسحب الماء إلى أنفك واستنثره (أخرجه)، ثلاث مرات.'],
+      ['غسل الوجه', 'من أعلى الجبهة إلى أسفل الذقن، ومن الأذن إلى الأذن، ثلاث مرات.'],
+      ['غسل اليدين مع المرفقين', 'ابدأ باليمنى ثم اليسرى، من أطراف الأصابع إلى ما فوق المرفق، ثلاث مرات.'],
+      ['مسح الرأس', 'امسح رأسك بيديك مرة واحدة، من مقدمة الرأس إلى القفا ثم ترجع.'],
+      ['مسح الأذنين', 'امسح أذنيك مرة واحدة بسبابتك، وداخل الأذن بإبهامك.'],
+      ['غسل الرجلين مع الكعبين', 'ابدأ باليمنى ثم اليسرى، من الأصابع إلى ما فوق الكعب، ثلاث مرات.'],
+      ['دعاء بعد الوضوء', '«أشهد أن لا إله إلا الله وحده لا شريك له، وأشهد أن محمدًا عبده ورسوله، اللهم اجعلني من التوابين واجعلني من المتطهرين».'],
+    ],
+  },
+  ghusl: {
+    t: 'الغسل',
+    d: 'خطوات الغسل من الجنابة',
+    steps: [
+      ['النية', 'انوِ الغسل بقلبك وقل: «بسم الله».'],
+      ['غسل اليدين', 'اغسل يديك ثلاث مرات.'],
+      ['غسل الفرج وما حوله', 'اغسل موضع الأذى ثم أزل ما على يدك.'],
+      ['الوضوء', 'توضأ وضوءًا كاملًا كالوضوء للصلاة (ويجوز تأخير غسل القدمين).'],
+      ['غسل الرأس', 'صب الماء على رأسك ثلاث مرات، وخلّل أصول الشعر حتى يصل الماء إلى البشرة.'],
+      ['تعميم الجسم', 'عمّم جسمك كله بالماء، وابدأ بالشق الأيمن ثم الأيسر، مع دلك الجسم.'],
+      ['غسل القدمين', 'اغسل قدميك إن لم تكن غسلتهما في الوضوء.'],
+    ],
+  },
+  prayer: {
+    t: 'الصلاة',
+    d: 'خطوات الصلاة خطوة بخطوة',
+    steps: [
+      ['الاستعداد', 'تطهّر بالوضوء، واستقبل القبلة، واستحضر النية بقلبك.'],
+      ['تكبيرة الإحرام', 'قل: «الله أكبر» وارفع يديك إلى منكبيك أو أذنيك.'],
+      ['القيام والقراءة', 'ضع يدك اليمنى على اليسرى على صدرك، واقرأ دعاء الاستفتاح ثم الفاتحة وما تيسر من القرآن.'],
+      ['الركوع', 'اركع حتى يكون ظهرك مستويًا، وقل: «سبحان ربي العظيم» ثلاث مرات.'],
+      ['الرفع من الركوع', 'ارفع وقل: «سمع الله لمن حمده»، ثم «ربنا ولك الحمد».'],
+      ['السجود', 'اسجد على سبعة أعضاء (الجبين والأنف والكفين والركبتين وأطراف القدمين)، وقل: «سبحان ربي الأعلى» ثلاث مرات.'],
+      ['الجلوس بين السجدتين', 'اجلس وقل: «رب اغفر لي».'],
+      ['السجدة الثانية', 'اسجد مرة أخرى مثل السجدة الأولى.'],
+      ['الركعة الثانية', 'قم وكرّر ما فعلت في الركعة الأولى.'],
+      ['التشهد', 'اجلس بعد الركعة الثانية واقرأ التشهد، وفي الأخيرة أضف الصلاة على النبي ﷺ.'],
+      ['التسليم', 'قل: «السلام عليكم ورحمة الله» عن يمينك ثم عن يسارك.'],
+    ],
+  },
+};
+
+function viewTeachList() {
+  setChrome('teach', 'التعليم', true, '');
+  $('#back').onclick = () => { if (history.length > 1) history.back(); else location.hash = '#/'; };
+  const items = Object.keys(TEACH).map((k) => (
+    '<a href="#/teach/' + k + '"><span class="num-badge">' + ar(TEACH[k].steps.length) + '</span>' +
+    '<span style="flex:1"><span class="name">' + esc(TEACH[k].t) + '</span><br><span class="meta">' + esc(TEACH[k].d) + '</span></span>' +
+    '<span class="muted">›</span></a>'
+  )).join('');
+  $('#app').innerHTML = '<div class="list">' + items + '</div>' +
+    '<p class="muted small" style="text-align:center;margin:14px 0">الخطوات على المذهب المشهور عند جمهور أهل العلم، ولو فيه تفصيل في مذهبك اسأل شيخك.</p>';
+}
+
+function viewTeach(key) {
+  const t = TEACH[key];
+  if (!t) { location.hash = '#/teach'; return; }
+  setChrome('teach', t.t, true, '');
+  $('#back').onclick = () => { location.hash = '#/teach'; };
+  const steps = t.steps.map((s, i) => (
+    '<div class="card teach-step"><div class="step-num">' + ar(i + 1) + '</div>' +
+    '<div><div class="step-t">' + esc(s[0]) + '</div><div class="step-d">' + esc(s[1]) + '</div></div></div>'
+  )).join('');
+  $('#app').innerHTML = '<div class="card"><b>' + esc(t.d) + '</b><div class="muted small">اتبع الخطوات بالترتيب</div></div>' + steps;
 }
 
 /* ============================================================
