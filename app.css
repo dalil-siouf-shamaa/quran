@@ -762,3 +762,36 @@ html[data-theme="light"] .flash { background: #FFFDF7; color: #2A2113; }
 .topbar h1, #title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; font-size: 17px; }
 .topbar img { flex: 0 0 24px; }
 @media (max-width: 380px) { .topbar h1, #title { font-size: 15px; } }
+
+/* ---- tasbih: real misbaha (bead ring) ---- */
+.misbaha { margin-top: 14px; --r: calc(min(74vw, 306px) * 0.437); position: relative; width: min(74vw, 306px); aspect-ratio: 1; margin: 8px auto 10px; }
+.misbaha::before { content: ''; position: absolute; inset: 3%; border-radius: 50%; border: 1px solid var(--accent-line); opacity: .8; }
+.beads { position: absolute; inset: 0; }
+.bead {
+  position: absolute; left: 50%; top: 50%; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%;
+  background: var(--card); border: 1px solid var(--accent-line);
+  transform: rotate(calc(var(--i) * 360deg / 33)) translateY(calc(-1 * var(--r)));
+  transition: background .18s ease, box-shadow .18s ease, width .18s ease, height .18s ease, margin .18s ease;
+}
+html[data-theme="dark"] .bead { background: #16213F; border-color: rgba(227, 194, 135, .3); }
+.bead.past { background: linear-gradient(145deg, #EFD9A6, #B08A45); border-color: transparent; box-shadow: 0 2px 6px rgba(176, 138, 69, .28); }
+.bead.now {
+  width: 21px; height: 21px; margin: -10.5px 0 0 -10.5px; border: 0;
+  background: linear-gradient(145deg, #F4E2B6, var(--gold-deep, #B08A45));
+  box-shadow: 0 0 0 4px rgba(227, 194, 135, .16), 0 6px 14px rgba(176, 138, 69, .42);
+}
+.misbaha-core {
+  position: absolute; inset: 17%; border-radius: 50%; border: 1px solid var(--accent-line);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+  background: radial-gradient(circle at 50% 26%, var(--card) 0%, var(--card-2) 100%);
+  box-shadow: var(--shadow); color: var(--text); cursor: pointer; -webkit-tap-highlight-color: transparent;
+  transition: transform .1s ease;
+}
+html[data-theme="dark"] .misbaha-core { background: radial-gradient(circle at 50% 26%, #15203D 0%, #0D1730 100%); }
+.misbaha-core:active { transform: scale(.985); }
+.misbaha-core .tb-dhikr { font-family: 'Amiri Quran', serif; font-size: 18px; color: var(--accent); }
+.misbaha-core .tb-count { font-size: 54px; font-weight: 700; color: var(--accent); line-height: 1.05; }
+.misbaha-core .tb-target { font-size: 12px; color: var(--muted); }
+.misbaha-core.done { animation: tbPulse .5s ease-out; }
+@keyframes tbPulse { 0% { box-shadow: 0 0 0 0 rgba(227, 194, 135, .5); } 100% { box-shadow: 0 0 0 30px rgba(227, 194, 135, 0); } }
+.tasbih-targets { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 4px; }
