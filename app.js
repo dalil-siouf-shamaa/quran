@@ -344,9 +344,14 @@ function viewSurah(n, q) {
   setChrome('surah', 'سورة ' + surah.name, true, fontBtn);
   document.title = 'سورة ' + surah.name;
 
-  const ayahsHTML = surah.ayahs.map((t, i) => (
-    '<span class="ayah" data-a="' + (i + 1) + '">' + esc(t) + '<span class="num">\u2060' + ar(i + 1) + '</span></span> '
-  )).join('');
+  const ayahsHTML = surah.ayahs.map((t, i) => {
+    // Keep the last word and the ayah number on the same line, so the number never sits alone.
+    const words = t.split(' ');
+    const tail = words.pop();
+    const head = words.join(' ');
+    return '<span class="ayah" data-a="' + (i + 1) + '">' + (head ? esc(head) + ' ' : '') +
+      '<span class="tail">' + esc(tail) + '<span class="num">' + ar(i + 1) + '</span></span></span> ';
+  }).join('');
 
   const prev = surah.n > 1 ? '<a class="btn ghost small" href="#/surah/' + (surah.n - 1) + '">‹ السابقة</a>' : '<span></span>';
   const next = surah.n < 114 ? '<a class="btn small" href="#/surah/' + (surah.n + 1) + '">التالية ›</a>' : '<span></span>';
