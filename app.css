@@ -186,6 +186,7 @@ select, input[type=text], input[type=search], input[type=number] {
 .ayah { cursor: pointer; border-radius: 8px; padding: 2px 1px; transition: background .15s; }
 .ayah.sel { background: var(--gold-soft); }
 .ayah.playing { background: #dff0e8; }
+.ayah .tail { white-space: nowrap; }
 .ayah .num {
   display: inline-flex; align-items: center; justify-content: center;
   font-family: 'Noto Kufi Arabic', system-ui, sans-serif;
