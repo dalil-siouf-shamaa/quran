@@ -10,8 +10,8 @@ const ASSETS = [
   './amiri-quran.woff2',
   './uthmanic-hafs.woff2',
   './manifest.webmanifest',
-  './icon-192.png',
-  './icon-512.png',
+  './logo-192.png',
+  './logo-512.png',
 ];
 
 self.addEventListener('install', (e) => {
