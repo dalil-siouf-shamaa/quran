@@ -1170,6 +1170,14 @@ function buzz(ms) {
   if (navigator.vibrate) { try { navigator.vibrate(ms); } catch (e) {} }
 }
 
+function paintBeads(count) {
+  const pos = ((count % 33) + 33) % 33;
+  $$('.misbaha .bead').forEach((b, i) => {
+    b.classList.toggle('past', i < pos);
+    b.classList.toggle('now', i === pos);
+  });
+}
+
 function viewTasbih() {
   setChrome('tasbih', 'المسبحة', false, '');
   const st = tasbihState();
@@ -1177,10 +1185,14 @@ function viewTasbih() {
     '<button class="chip' + (i === st.d ? ' on' : '') + '" data-d="' + i + '">' + esc(d.n) + '</button>'
   )).join('');
 
+  let beads = '';
+  for (let i = 0; i < 33; i++) beads += '<span class="bead" style="--i:' + i + '"></span>';
+
   $('#app').innerHTML =
     '<div class="chips tasbih-chips" style="justify-content:center;margin:14px 0 6px">' + chips + '</div>' +
-    '<div class="tasbih-wrap">' +
-      '<button id="tasbih-btn" class="tasbih-btn" aria-label="عدّاد التسبيح">' +
+    '<div class="misbaha" id="misbaha">' +
+      '<div class="beads">' + beads + '</div>' +
+      '<button id="tasbih-btn" class="misbaha-core" aria-label="عدّاد التسبيح">' +
         '<span class="tb-dhikr">' + esc(TASBIH_DHIKR[st.d].t) + '</span>' +
         '<span class="tb-count" id="tb-count">' + ar(st.count) + '</span>' +
         '<span class="tb-target" id="tb-target">من ' + ar(st.target) + '</span>' +
@@ -1193,6 +1205,7 @@ function viewTasbih() {
     '</div>' +
     '<p class="muted small" style="text-align:center;margin:10px 0 0">العدد بيتحفظ لوحدها لو قفلت التطبيق • إجمالي النهارده: <b id="tb-total">' + ar(st.total) + '</b></p>';
 
+  paintBeads(st.count);
   const btn = $('#tasbih-btn');
   btn.addEventListener('click', () => {
     const s = tasbihState();
@@ -1209,6 +1222,7 @@ function viewTasbih() {
     }
     store.set('tasbih', s);
     $('#tb-count').textContent = ar(s.count);
+    paintBeads(s.count);
   });
 
   $$('.tasbih-chips .chip').forEach((c) => c.addEventListener('click', () => {
@@ -1234,6 +1248,7 @@ function viewTasbih() {
     s.count = 0;
     store.set('tasbih', s);
     $('#tb-count').textContent = ar(0);
+    paintBeads(0);
   });
 }
 
