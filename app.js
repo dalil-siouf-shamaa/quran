@@ -188,7 +188,7 @@ function initPlayerControls() {
 /* ---------- top bar / tabs ---------- */
 const TITLES = {
   home: 'القرآن الكريم', surah: 'المصحف', listen: 'التلاوات', prayer: 'المواقيت',
-  qibla: 'القبلة', adhkar: 'الأذكار', tasbih: 'المسبحة', radio: 'الإذاعة', calendar: 'التقويم', teach: 'التعليم', about: 'عن التطبيق',
+  qibla: 'القبلة', adhkar: 'الأذكار', tasbih: 'المسبحة', radio: 'الإذاعة', calendar: 'التقويم', teach: 'التعليم', hajj: 'الحج والعمرة', about: 'عن التطبيق',
 };
 
 function setChrome(route, title, showBack, actionsHTML) {
@@ -197,7 +197,9 @@ function setChrome(route, title, showBack, actionsHTML) {
   bar.hidden = false;
   $('#title').textContent = title || TITLES[route] || 'القرآن الكريم';
   $('#back').hidden = !showBack;
-  $('#topactions').innerHTML = actionsHTML || '';
+  $('#topactions').innerHTML = (actionsHTML || '') + '<button class="icon-btn theme-btn" id="theme-toggle" aria-label="الثيم">☾</button>';
+  const tb = $('#theme-toggle');
+  if (tb) { tb.textContent = resolvedTheme() === 'dark' ? '☀' : '☾'; tb.addEventListener('click', cycleTheme); }
   $$('#tabbar a').forEach((a) => {
     const t = a.dataset.tab;
     a.classList.toggle('active', (route === 'home' || route === 'surah') ? t === 'read' : t === route);
@@ -232,6 +234,7 @@ function router() {
   if (route === 'radio') return viewRadio();
   if (route === 'calendar') return viewCalendar();
   if (route === 'teach') return parts[1] ? viewTeach(parts[1]) : viewTeachList();
+  if (route === 'hajj') return viewHajj(parts[1]);
   if (route === 'about') return viewAbout();
   return viewHome();
 }
@@ -266,6 +269,7 @@ function viewHome() {
     '<a class="tile qibla" href="#/qibla"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg></span><span><span class="t">القبلة</span><br><span class="d">اتجاه الكعبة</span></span></a>' +
     '<a class="tile adhkar" href="#/adhkar"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.8"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M18.4 5.6L17 7M7 17l-1.4 1.4"/></svg></span><span><span class="t">الأذكار</span><br><span class="d">صباح ومساء و١٣٣ بابًا</span></span></a>' +
     '<a class="tile tasbih" href="#/tasbih"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="6.6" r="1.1"/><circle cx="17" cy="12" r="1.1"/><circle cx="12" cy="17.4" r="1.1"/><circle cx="7" cy="12" r="1.1"/></svg></span><span><span class="t">المسبحة</span><br><span class="d">عدّاد تسبيح بلمسة</span></span></a>' +
+    '<a class="tile hajj" href="#/hajj"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 4.5v9L12 21l-7-4.5v-9z"/><path d="M12 12l7-4.5M12 12v9M12 12L5 7.5"/></svg></span><span><span class="t">الحج والعمرة</span><br><span class="d">خطوات وأدعية</span></span></a>' +
     '<a class="tile read" href="#/"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 5.5v15"/></svg></span><span><span class="t">المصحف</span><br><span class="d">١١٤ سورة كاملة</span></span></a>' +
     '</div>';
   const search = '<div class="searchbar"><input type="search" id="qsearch" placeholder="ابحث في أسماء السور أو في الآيات" aria-label="بحث"></div>';
@@ -1102,6 +1106,97 @@ function viewTeach(key) {
     '<div><div class="step-t">' + esc(s[0]) + '</div><div class="step-d">' + esc(s[1]) + '</div></div></div>'
   )).join('');
   $('#app').innerHTML = '<div class="card"><b>' + esc(t.d) + '</b><div class="muted small">اتبع الخطوات بالترتيب</div></div>' + steps;
+}
+
+/* ============================================================
+   THEME (auto by device time, or manual)
+   ============================================================ */
+const themeState = { mode: store.get('theme', 'auto') };
+const darkQuery = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+
+function resolvedTheme() {
+  if (themeState.mode === 'light' || themeState.mode === 'dark') return themeState.mode;
+  return darkQuery && darkQuery.matches ? 'dark' : 'light';
+}
+function applyTheme() {
+  document.documentElement.dataset.theme = resolvedTheme();
+  const btn = $('#theme-toggle');
+  if (btn) btn.textContent = resolvedTheme() === 'dark' ? '☀' : '☾';
+}
+function cycleTheme() {
+  themeState.mode = themeState.mode === 'auto' ? 'light' : themeState.mode === 'light' ? 'dark' : 'auto';
+  store.set('theme', themeState.mode);
+  applyTheme();
+  const names = { auto: 'تلقائي حسب الجهاز', light: 'نهاري', dark: 'ليلي' };
+  const t = document.createElement('div');
+  t.className = 'notice';
+  t.style.cssText = 'position:fixed;inset-inline:14px;bottom:calc(var(--tabbar-h) + 80px);z-index:60;text-align:center;max-width:520px;margin:0 auto';
+  t.textContent = 'الثيم: ' + names[themeState.mode];
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 1400);
+}
+if (darkQuery) {
+  const onChange = () => { if (themeState.mode === 'auto') applyTheme(); };
+  if (darkQuery.addEventListener) darkQuery.addEventListener('change', onChange);
+  else if (darkQuery.addListener) darkQuery.addListener(onChange);
+}
+applyTheme();
+
+/* ============================================================
+   HAJJ & UMRAH
+   ============================================================ */
+const HAJJ = {
+  umrah: {
+    t: 'خطوات العمرة',
+    steps: [
+      ['الإحرام والتلبية', 'اغتسل وتطيّب، والبس لباس الإحرام عند الميقات، وانْوِ العمرة وقل: «لبيك اللهم لبيك، لبيك لا شريك لك لبيك، إن الحمد والنعمة لك والملك، لا شريك لك».'],
+      ['الطواف', 'سبعة أشواط حول الكعبة، تبدأ من الحجر الأسود وتنتهي عنده، والبيت على يسارك.'],
+      ['صلاة ركعتين', 'صلِّ ركعتين خلف مقام إبراهيم إن تيسّر، أو في أي مكان بالمسجد الحرام.'],
+      ['السعي', 'سبعة أشواط بين الصفا والمروة، تبدأ بالصفا وتنتهي بالمروة.'],
+      ['الحلق أو التقصير', 'احلق شعرك أو قصّر منه، وبكده تمّت العمرة وحلّ لك ما كان محرّمًا بالإحرام.'],
+    ],
+  },
+  hajj: {
+    t: 'الحج يوم بيوم',
+    steps: [
+      ['٨ ذو الحجة — يوم التروية', 'أحرم بالحج من مكانك، وتوجّه إلى منى، وصلِّ بها الظهر والعصر والمغرب والعشاء والفجر قصرًا بلا جمع، وبِتْ بمنى.'],
+      ['٩ ذو الحجة — يوم عرفة', 'قف بعرفة من زوال الشمس إلى الغروب، وادعُ واذكر الله كثيرًا. بعد الغروب ادفع إلى مزدلفة وبِتْ بها، وصلِّ المغرب والعشاء جمعًا.'],
+      ['١٠ ذو الحجة — يوم النحر', 'ارمِ جمرة العقبة بسبع حصيات، ثم اذبح الهدي إن كنت متمتعًا، ثم احلق أو قصّر، ثم طُف طواف الإفاضة واسعَ إن كان عليك سعي، وبِتْ بمنى.'],
+      ['١١ و١٢ ذو الحجة — أيام التشريق', 'ارمِ الجمرات الثلاث (الصغرى ثم الوسطى ثم الكبرى) بعد الزوال، كل جمرة بسبع حصيات، وبِتْ بمنى.'],
+      ['١٣ ذو الحجة', 'لمن تأخّر عن النفرة: ارمِ الجمرات الثلاث بعد الزوال ثم انفر إلى مكة.'],
+      ['طواف الوداع', 'آخر ما تفعله بمكة: طواف الوداع حول الكعبة سبعة أشواط، ثم تنفر إلى بلدك.'],
+    ],
+  },
+  mistakes: {
+    t: 'أخطاء شائعة',
+    steps: [
+      ['التلبية الجماعية بصوت واحد', 'السنة أن يلبّي كل شخص بنفسه، لا أن يتبع الناس صوت واحد.'],
+      ['الطواف بالبيت للتبرك أو لمسه', 'الطواف عبادة، ولا يُتمسّح بالكعبة ولا تُقبَّل إلا الحجر الأسود والركن اليماني إن تيسّر دون تزاحم.'],
+      ['رمي الجمرات بالأحذية أو الحجارة الكبيرة', 'الرمي بحصى صغيرة مثل حبة الفول.'],
+      ['ترك المبيت بمنى أو مزدلفة', 'المبيت من واجبات الحج، وتركه يحتاج فدية.'],
+      ['الاعتقاد بوجوب طواف الوداع للمعتمر', 'طواف الوداع للحاج، وهو سنة عند بعض أهل العلم للمعتمر.'],
+      ['التزاحم لتقبيل الحجر الأسود', 'الإشارة إليه باليد كافية، والتزاحم وإيذاء الناس أولى بالترك.'],
+    ],
+  },
+};
+
+function viewHajj(part) {
+  const keys = ['umrah', 'hajj', 'mistakes'];
+  setChrome('hajj', part ? HAJJ[part].t : 'الحج والعمرة', true, '');
+  $('#back').onclick = () => { if (part) location.hash = '#/hajj'; else if (history.length > 1) history.back(); else location.hash = '#/'; };
+  if (!part) {
+    $('#app').innerHTML = '<div class="list">' + keys.map((k) => (
+      '<a href="#/hajj/' + k + '"><span class="num-badge">' + ar(HAJJ[k].steps.length) + '</span>' +
+      '<span style="flex:1"><span class="name">' + esc(HAJJ[k].t) + '</span></span><span class="muted">›</span></a>'
+    )).join('') + '</div>' +
+      '<p class="muted small" style="text-align:center;margin:14px 0">الخطوات مختصرة على المذهب المشهور، ولو فيه تفصيل في مذهبك اسأل أهل العلم.</p>';
+    return;
+  }
+  const p = HAJJ[part];
+  $('#app').innerHTML = p.steps.map((s, i) => (
+    '<div class="card teach-step"><div class="step-num">' + ar(i + 1) + '</div>' +
+    '<div><div class="step-t">' + esc(s[0]) + '</div><div class="step-d">' + esc(s[1]) + '</div></div></div>'
+  )).join('');
 }
 
 /* ============================================================
