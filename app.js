@@ -60,10 +60,26 @@ const store = {
 };
 
 const settings = Object.assign(
-  { font: 27, reciter: RECITERS[0].id, loc: null, method: null, tajweed: true, tarteel: false },
+  { font: 27, reciter: RECITERS[0].id, loc: null, method: null, tajweed: true, tarteel: false, mushaf: null },
   store.get('settings', {})
 );
 const saveSettings = () => store.set('settings', settings);
+
+/* ---------- mushaf editions (all three render the same Uthmani text) ---------- */
+const MUSHAF_EDITIONS = [
+  { id: 'madinah', name: 'مصحف المدينة', short: 'المدينة', desc: 'النص العثماني كامل التشكيل بخط مصحف المدينة، نص متصل زي الصفحة' },
+  { id: 'tajweed', name: 'التجويد الملوّن', short: 'التجويد', desc: 'نفس النص العثماني بألوان أحكام التجويد، ومعاه مفتاح للألوان' },
+  { id: 'simple', name: 'مصحف بسيط', short: 'بسيط', desc: 'كل آية في بطاقة لوحدها بدون ألوان، أسهل للمتابعة والحفظ' },
+];
+function mushafEdition() {
+  return MUSHAF_EDITIONS.some((e) => e.id === settings.mushaf) ? settings.mushaf : (settings.tajweed ? 'tajweed' : 'madinah');
+}
+function setMushafEdition(id) {
+  settings.mushaf = id;
+  settings.tajweed = id === 'tajweed';
+  saveSettings();
+  if (settings.tajweed) loadTajweed();
+}
 
 const state = { quran: null, adhkar: null, countries: null, normAyahs: null };
 
@@ -221,6 +237,9 @@ async function boot() {
       getJSON('quran.json'), getJSON('adhkar.json'), getJSON('countries.json'),
     ]);
     state.quran = quran; state.adhkar = adhkar; state.countries = countries;
+    settings.mushaf = mushafEdition();
+    settings.tajweed = settings.mushaf === 'tajweed';
+    saveSettings();
     router();
     if (settings.tajweed) loadTajweed();
   } catch (e) {
@@ -365,7 +384,7 @@ function setChrome(route, title, showBack, actionsHTML) {
   if (tb) { tb.textContent = resolvedTheme() === 'dark' ? '☀' : '☾'; tb.addEventListener('click', cycleTheme); }
   $$('#tabbar a').forEach((a) => {
     const t = a.dataset.tab;
-    a.classList.toggle('active', (route === 'home' || route === 'surah') ? t === 'read' : t === route);
+    a.classList.toggle('active', (route === 'home' || route === 'surah' || route === 'mushaf') ? t === 'read' : t === route);
   });
 }
 
@@ -390,6 +409,7 @@ function router() {
   const hidePlayer = !$('#player').hidden && route !== 'surah' && route !== 'listen';
   if (hidePlayer) { stopAudio(); showPlayer(false); }
 
+  if (route === 'mushaf') return viewMushaf();
   if (route === 'surah') return viewSurah(parseInt(parts[1], 10), q);
   if (route === 'listen') return viewListen();
   if (route === 'prayer') return viewPrayer();
@@ -490,7 +510,7 @@ function viewHome() {
 
   const tiles = '<div class="gt-head"><span class="gt-line"></span><span class="gt-k">الأقسام</span><span class="gt-line"></span></div>' +
     '<div class="gtiles">' +
-    gtile('#/surah/1', icMushaf, 'المصحف', '١١٤ سورة كاملة') +
+    gtile('#/mushaf', icMushaf, 'المصحف', '١١٤ سورة • ٣ نسخ') +
     gtile('#/listen', icListen, 'التلاوات', '٨ شيوخ • آية بآية') +
     gtile('#/prayer', icPrayer, 'مواقيت الصلاة', 'لأي دولة') +
     gtile('#/qibla', icQibla, 'القبلة', 'اتجاه الكعبة') +
@@ -504,18 +524,60 @@ function viewHome() {
     gtile('#/hajj', icHajj, 'الحج والعمرة', 'خطوات وأدعية') +
     '</div>';
 
-  const search = '<div class="searchbar"><input type="search" id="qsearch" placeholder="ابحث في أسماء السور أو في الآيات" aria-label="بحث"></div>';
+  $('#app').innerHTML = greet + hero + cont + tiles +
+    '<p class="muted small" style="text-align:center;margin:18px 0"><a href="#/about">عن التطبيق والمصادر</a></p>';
 
-  const list = surahs.map((s) => (
+  fillNextPrayer();
+}
+
+/* ============================================================
+   MUSHAF HUB — edition picker + surah index (home stays a grid)
+   ============================================================ */
+function surahListHTML() {
+  return state.quran.surahs.map((s) => (
     '<a href="#/surah/' + s.n + '">' +
       '<span class="num-badge">' + ar(s.n) + '</span>' +
-      '<span style="flex:1"><span class="name">' + esc(s.name) + '</span><br><span class="meta">' + (s.type === 'm' ? 'مكية' : 'مدنية') + ' • ' + ar(s.ayahs.length) + ' آية</span></span>' +
+      '<span style="flex:1"><span class="name">' + esc(s.name) + '</span><span class="meta">' + (s.type === 'm' ? 'مكية' : 'مدنية') + ' • ' + ar(s.ayahs.length) + ' آية</span></span>' +
       '<span class="muted">›</span>' +
     '</a>'
   )).join('');
+}
 
-  $('#app').innerHTML = greet + hero + cont + tiles + search + '<div class="list" id="surah-list">' + list + '</div>' +
-    '<p class="muted small" style="text-align:center;margin:18px 0"><a href="#/about">عن التطبيق والمصادر</a></p>';
+function viewMushaf() {
+  const icHome = '<svg viewBox="0 0 24 24" aria-hidden="true" style="width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"><path d="M4 11.2 12 4.5l8 6.7V20h-5.5v-5.5h-5V20H4z"/></svg>';
+  setChrome('mushaf', 'المصحف', false, '<a class="icon-btn" id="home-btn" href="#/home" aria-label="الرئيسية">' + icHome + '</a>');
+  document.title = 'المصحف — بيان';
+  const last = store.get('lastRead', null);
+
+  const cont = last
+    ? '<a class="cont-card" href="#/surah/' + last.s + '?a=' + last.a + '">' +
+        '<span class="cont-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 5.5v15"/></svg></span>' +
+        '<span class="cont-body"><span class="cont-k">متابعة القراءة</span><span class="cont-t">سورة ' + esc(state.quran.surahs[last.s - 1].name) + ' • آية ' + ar(last.a) + '</span></span>' +
+        '<span class="cont-go">›</span></a>'
+    : '';
+
+  const hero = '<section class="mf-hero">' +
+    '<div class="mf-k">المصحف الشريف</div>' +
+    '<div class="mf-orn"><span></span><i>❖</i><span></span></div>' +
+    '<div class="mf-s">١١٤ سورة كاملة • ٣ نسخ للعرض من نفس النص العثماني</div>' +
+  '</section>';
+
+  const meds = '<div class="meds">' + MUSHAF_EDITIONS.map((e) => (
+    '<button class="med' + (mushafEdition() === e.id ? ' on' : '') + '" data-ed="' + e.id + '">' +
+      '<span class="med-t">' + e.name + '</span><span class="med-d">' + e.desc + '</span></button>'
+  )).join('') + '</div>';
+
+  const search = '<div class="searchbar"><input type="search" id="qsearch" placeholder="ابحث في أسماء السور أو في الآيات" aria-label="بحث"></div>';
+
+  $('#app').innerHTML = hero + cont +
+    '<div class="section-title">نسخة المصحف</div>' + meds + search +
+    '<div class="section-title">فهرس السور</div><div class="list" id="surah-list">' + surahListHTML() + '</div>';
+
+  $$('.med').forEach((b) => b.addEventListener('click', () => {
+    setMushafEdition(b.dataset.ed);
+    $$('.med').forEach((x) => x.classList.toggle('on', x === b));
+    flash('نسخة المصحف: ' + (MUSHAF_EDITIONS.find((e) => e.id === mushafEdition()) || {}).name);
+  }));
 
   const input = $('#qsearch');
   let t = null;
@@ -523,19 +585,18 @@ function viewHome() {
     clearTimeout(t);
     t = setTimeout(() => runSearch(input.value.trim()), 180);
   });
-
-  fillNextPrayer();
 }
 
 function runSearch(q) {
   const box = $('#surah-list');
-  if (!q) { router(); return; }
+  if (!box) return;
+  if (!q) { box.innerHTML = surahListHTML(); return; }
   const nq = normalize(q);
   const surahs = state.quran.surahs;
   const byName = surahs.filter((s) => normalize(s.name).includes(nq) || s.en.toLowerCase().includes(q.toLowerCase()));
   let html = byName.map((s) => (
     '<a href="#/surah/' + s.n + '"><span class="num-badge">' + ar(s.n) + '</span>' +
-    '<span style="flex:1"><span class="name">' + esc(s.name) + '</span><br><span class="meta">' + ar(s.ayahs.length) + ' آية</span></span></a>'
+    '<span style="flex:1"><span class="name">' + esc(s.name) + '</span><span class="meta">' + ar(s.ayahs.length) + ' آية</span></span></a>'
   )).join('');
 
   if (q.length >= 2) {
@@ -760,13 +821,16 @@ function viewSurah(n, q) {
     '<div class="reader-head"><div class="sname">سورة ' + esc(surah.name) + '</div>' +
     '<div class="smeta">' + (surah.type === 'm' ? 'مكية' : 'مدنية') + ' • ' + ar(surah.ayahs.length) + ' آية</div></div>' +
     (surah.n !== 1 && surah.n !== 9 ? '<div class="basmala">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>' : '') +
+    '<div class="ed-row">' + MUSHAF_EDITIONS.map((e) => (
+      '<button class="chip ed-chip' + (mushafEdition() === e.id ? ' on' : '') + '" data-ed="' + e.id + '">' + e.short + '</button>'
+    )).join('') + '</div>' +
     '<div class="reader-tools">' +
-    '<button class="chip tj-toggle' + (settings.tajweed ? ' on' : '') + '" id="tj-toggle">التجويد الملوّن</button>' +
-    '<button class="chip" id="tj-legend-btn">مفتاح الألوان</button>' +
+    '<button class="chip" id="tj-legend-btn"' + (mushafEdition() === 'tajweed' ? '' : ' hidden style="display:none"') + '>مفتاح الألوان</button>' +
     '<button class="chip" id="hifz-btn">وضع الحفظ</button>' +
-    '<button class="chip" id="dl-btn">تحميل السورة</button></div>' +
+    '<button class="chip" id="dl-btn">تحميل السورة</button>' +
+    '<a class="chip" id="idx-btn" href="#/mushaf">فهرس السور</a></div>' +
     '<div class="tj-legend" id="tj-legend" hidden>' + legendHTML() + '</div>' +
-    '<div class="quran" id="quran">' + ayahsHTML + '</div>' +
+    '<div class="quran ed-' + mushafEdition() + '" id="quran">' + ayahsHTML + '</div>' +
     '<div class="row" style="justify-content:space-between;margin:18px 0">' + prev + next + '</div>';
 
   document.documentElement.style.setProperty('--font-quran', settings.font + 'px');
@@ -776,14 +840,19 @@ function viewSurah(n, q) {
   $('#font-up').onclick = () => { settings.font = Math.min(46, settings.font + 2); saveSettings(); document.documentElement.style.setProperty('--font-quran', settings.font + 'px'); };
   $('#font-down').onclick = () => { settings.font = Math.max(20, settings.font - 2); saveSettings(); document.documentElement.style.setProperty('--font-quran', settings.font + 'px'); };
   $('#play-surah').onclick = () => playAyah(surah.n, 1);
-  $('#tj-toggle').onclick = () => {
-    settings.tajweed = !settings.tajweed;
-    saveSettings();
-    $('#tj-toggle').classList.toggle('on', settings.tajweed);
-    if (settings.tajweed) loadTajweed();
+  $$('.ed-chip').forEach((c) => c.addEventListener('click', () => {
+    setMushafEdition(c.dataset.ed);
+    $$('.ed-chip').forEach((x) => x.classList.toggle('on', x === c));
+    const box = $('#quran');
+    const wasHifz = box.classList.contains('hifz');
+    box.className = 'quran ed-' + mushafEdition() + (wasHifz ? ' hifz' : '');
+    const lb = $('#tj-legend-btn');
+    if (lb) { const on = mushafEdition() === 'tajweed'; lb.hidden = !on; lb.style.display = on ? '' : 'none'; }
     refreshReader();
-  };
-  $('#tj-legend-btn').onclick = () => { const l = $('#tj-legend'); l.hidden = !l.hidden; };
+    flash('نسخة المصحف: ' + (MUSHAF_EDITIONS.find((e) => e.id === mushafEdition()) || {}).name);
+  }));
+  const legendBtn = $('#tj-legend-btn');
+  if (legendBtn) legendBtn.onclick = () => { const l = $('#tj-legend'); l.hidden = !l.hidden; };
   $('#hifz-btn').onclick = () => {
     const box = $('#quran');
     const on = box.classList.toggle('hifz');
@@ -853,7 +922,7 @@ function viewListen() {
   const list = state.quran.surahs.map((s) => (
     '<a href="#/surah/' + s.n + '?play=1">' +
       '<span class="num-badge">' + ar(s.n) + '</span>' +
-      '<span style="flex:1"><span class="name">' + esc(s.name) + '</span><br><span class="meta">' + ar(s.ayahs.length) + ' آية</span></span>' +
+      '<span style="flex:1"><span class="name">' + esc(s.name) + '</span><span class="meta">' + ar(s.ayahs.length) + ' آية</span></span>' +
       '<span class="muted">▶</span></a>'
   )).join('');
   $('#app').innerHTML =
@@ -1423,7 +1492,7 @@ function viewRadio() {
   const list = RADIO.map((s) => (
     '<a href="#" data-st="' + s.id + '">' +
       '<span class="num-badge"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="2.2"/><path d="M8.2 8.2a5.4 5.4 0 0 0 0 7.6M15.8 15.8a5.4 5.4 0 0 0 0-7.6M5.4 5.4a9.4 9.4 0 0 0 0 13.2M18.6 18.6a9.4 9.4 0 0 0 0-13.2"/></svg></span>' +
-      '<span style="flex:1"><span class="name">' + esc(s.name) + '</span><br><span class="meta">' + esc(s.d) + '</span></span>' +
+      '<span style="flex:1"><span class="name">' + esc(s.name) + '</span><span class="meta">' + esc(s.d) + '</span></span>' +
       '<span class="muted">▶</span></a>'
   )).join('');
 
@@ -1503,7 +1572,7 @@ function viewCalendar() {
 
   const list = upcoming.map((u) => (
     '<div class="item"><span class="num-badge">' + (u.in === 0 ? 'اليوم' : ar(u.in) + 'ي') + '</span>' +
-    '<span style="flex:1"><span class="name">' + esc(u.t) + '</span><br>' +
+    '<span style="flex:1"><span class="name">' + esc(u.t) + '</span>' +
     '<span class="meta">' + ar(u.g.getDate()) + ' ' + GREG_MONTHS[u.g.getMonth()] + ' ' + u.g.getFullYear() +
     ' • ' + ar(u.h.d) + ' ' + HIJRI_MONTHS[u.h.m - 1] + ' ' + ar(u.h.y) + ' هـ</span></span></div>'
   )).join('');
@@ -1576,7 +1645,7 @@ function viewTeachList() {
   $('#back').onclick = () => { if (history.length > 1) history.back(); else location.hash = '#/'; };
   const items = Object.keys(TEACH).map((k) => (
     '<a href="#/teach/' + k + '"><span class="num-badge">' + ar(TEACH[k].steps.length) + '</span>' +
-    '<span style="flex:1"><span class="name">' + esc(TEACH[k].t) + '</span><br><span class="meta">' + esc(TEACH[k].d) + '</span></span>' +
+    '<span style="flex:1"><span class="name">' + esc(TEACH[k].t) + '</span><span class="meta">' + esc(TEACH[k].d) + '</span></span>' +
     '<span class="muted">›</span></a>'
   )).join('');
   $('#app').innerHTML = '<div class="list">' + items + '</div>' +
@@ -1713,6 +1782,7 @@ function viewAbout() {
     '<p><b>مواقيت الصلاة:</b> خدمة AlAdhan.com، وطرق الحساب متاحة للاختيار (المصرية، أم القرى، رابطة العالم الإسلامي، وغيرها).</p>' +
     '<p><b>القبلة:</b> تُحسب داخل جهازك رياضيًا من إحداثياتك إلى إحداثيات الكعبة (٢١٫٤٢٢٥° شمالًا، ٣٩٫٨٢٥٢° شرقًا).</p>' +
     '<p><b>التجويد الملوّن:</b> ترميز أحكام التجويد جاهز من نسخة <b>quran-tajweed</b> المنشورة على AlQuran Cloud (وهي مبنية على مصحف المدينة)، مع مفتاح ألوان لكل حكم. وضع الترتيل البطيء يعيد الآية ثلاث مرات بسرعة أهدأ.</p>' +
+    '<p><b>نسخ المصحف:</b> فيه ثلاث نسخ للعرض من نفس النص العثماني: «مصحف المدينة» بخط مصحف المدينة، و«التجويد الملوّن» بألوان الأحكام، و«مصحف بسيط» كل آية في بطاقة لوحدها. تختار النسخة من شاشة المصحف، واختيارك بيفضل محفوظ.</p>' +
     '<p><b>الخط:</b> خط «مصحف المدينة» (KFGQPC Uthmanic Hafs) لكتابة المصحف، ومعه خط «أميري قرآن» كبديل.</p>' +
     '<p><b>الأذكار:</b> من كتاب «حصن المسلم من أذكار الكتاب والسنة» للشيخ سعيد بن علي بن وهف القحطاني، مع ذكر المصدر والحديث لكل ذكر. أذكار الصباح والمساء بنص مشكول كامل من قاعدة بيانات مفتوحة مبنية على نفس الكتاب.</p>' +
     '<p class="muted small">لو لاحظت خطأ في نص آية أو ذكر، بلّغ عنه، والنص القرآني يُراجع دائمًا على المصحف المطبوع.</p></div>' +
