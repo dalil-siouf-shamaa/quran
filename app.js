@@ -1354,12 +1354,11 @@ function viewTasbih() {
    ============================================================ */
 const RADIO = [
   { id: 'tarateel', name: 'إذاعة القرآن الكريم — ترتيل متواصل', url: 'https://qurango.net/radio/tarateel', d: 'قرآن كريم على مدار اليوم' },
-  { id: 'bbc-ar', name: 'بي بي سي عربي — أخبار', url: 'https://stream.live.vc.bbcmedia.co.uk/bbc_arabic_radio', d: 'إذاعة إخبارية' },
   { id: 'basit', name: 'عبد الباسط عبد الصمد', url: 'https://qurango.net/radio/abdulbasit_abdulsamad', d: 'تلاوات متواصلة' },
-  { id: 'france-inter', name: 'France Inter — عام', url: 'https://icecast.radiofrance.fr/franceinter-midfi.mp3', d: 'إذاعة عامة' },
+  { id: 'husary', name: 'محمود خليل الحصري', url: 'https://qurango.net/radio/mahmoud_khalil_alhussary', d: 'تلاوات متواصلة' },
+  { id: 'ismail', name: 'مصطفى إسماعيل', url: 'https://qurango.net/radio/mustafa_ismail', d: 'تلاوات متواصلة' },
   { id: 'ajamy', name: 'أحمد بن علي العجمي', url: 'https://qurango.net/radio/ahmad_alajmy', d: 'تلاوات متواصلة' },
-  { id: 'srg', name: 'SRF — عام', url: 'https://stream.srg-ssr.ch/m/rsc_de/mp3_128', d: 'إذاعة عامة' },
-  { id: 'somafm', name: 'SomaFM Groove Salad — موسيقى هادئة', url: 'https://ice1.somafm.com/groovesalad-128-mp3', d: 'موسيقى هادئة' },
+  { id: 'afasy', name: 'مشاري العفاسي', url: 'https://qurango.net/radio/mishary_alafasi', d: 'تلاوات متواصلة' },
   { id: 'dosari', name: 'ياسر الدوسري', url: 'https://qurango.net/radio/yasser_aldosari', d: 'تلاوات متواصلة' },
   { id: 'shuraim', name: 'سعود الشريم', url: 'https://qurango.net/radio/saud_alshuraim', d: 'تلاوات متواصلة' },
   { id: 'jaber', name: 'علي جابر', url: 'https://qurango.net/radio/ali_jaber', d: 'تلاوات متواصلة' },
@@ -1423,7 +1422,7 @@ function viewRadio() {
   $('#app').innerHTML =
     '<div class="card radio-hero">' +
       '<div class="radio-hero-t">بث مباشر متنوع</div>' +
-      '<div class="radio-hero-s">قرآن وأخبار وإذاعات عامة — محتاج إنترنت، ولو مصدر تعطّل بنجرب اللي بعده لوحدنا</div>' +
+      '<div class="radio-hero-s">قرآن كريم وقرّاء — محتاج إنترنت، ولو مصدر تعطّل بنجرب اللي بعده لوحدنا</div>' +
     '</div>' +
     '<div class="list">' + list + '</div>' +
     '<a class="card official" href="https://www.maspero.eg/stream/7" target="_blank" rel="noopener">' +
