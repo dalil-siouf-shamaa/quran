@@ -345,7 +345,7 @@ function viewSurah(n, q) {
   document.title = 'سورة ' + surah.name;
 
   const ayahsHTML = surah.ayahs.map((t, i) => (
-    '<span class="ayah" data-a="' + (i + 1) + '">' + esc(t) + '<span class="num">' + ar(i + 1) + '</span></span> '
+    '<span class="ayah" data-a="' + (i + 1) + '">' + esc(t) + '<span class="num">\u2060' + ar(i + 1) + '</span></span> '
   )).join('');
 
   const prev = surah.n > 1 ? '<a class="btn ghost small" href="#/surah/' + (surah.n - 1) + '">‹ السابقة</a>' : '<span></span>';
