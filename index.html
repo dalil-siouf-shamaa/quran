@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>القرآن الكريم</title>
+<meta name="description" content="المصحف كامل بالقراءة والتلاوات ومواقيت الصلاة والقبلة وأذكار الصباح والمساء.">
+<meta name="theme-color" content="#0f6b4f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="القرآن">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header id="topbar" class="topbar" hidden>
+  <button id="back" class="icon-btn" aria-label="رجوع">‹</button>
+  <h1 id="title">القرآن الكريم</h1>
+  <div id="topactions" class="topactions"></div>
+</header>
+<main id="app" class="app"><div class="loading">جاري التحميل…</div></main>
+<div id="player" class="player" hidden>
+  <div class="player-info">
+    <div class="player-title" id="p-title">—</div>
+    <div class="player-sub" id="p-sub">—</div>
+  </div>
+  <div class="player-ctrl">
+    <button id="p-prev" class="icon-btn" aria-label="السابق">⏮</button>
+    <button id="p-play" class="icon-btn big" aria-label="تشغيل">▶</button>
+    <button id="p-next" class="icon-btn" aria-label="التالي">⏭</button>
+    <button id="p-close" class="icon-btn" aria-label="إغلاق">✕</button>
+  </div>
+</div>
+<nav id="tabbar" class="tabbar">
+  <a href="#/" data-tab="read"><span>مصحف</span></a>
+  <a href="#/listen" data-tab="listen"><span>تلاوات</span></a>
+  <a href="#/prayer" data-tab="prayer"><span>مواقيت</span></a>
+  <a href="#/qibla" data-tab="qibla"><span>قبلة</span></a>
+  <a href="#/adhkar" data-tab="adhkar"><span>أذكار</span></a>
+</nav>
+<script src="app.js"></script>
+</body>
+</html>
