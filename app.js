@@ -418,9 +418,23 @@ function viewHome() {
   const hj = hijriOf(new Date());
   const hijri = hj ? ar(hj.d) + ' ' + HIJRI_MONTHS[hj.m - 1] + ' ' + ar(hj.y) + ' هـ' : '';
 
-  const greet = '<div class="greet"><div class="grow">' +
-    '<div class="greet-hi">السلام عليكم</div>' +
-    '<div class="greet-sub">' + hijri + '</div></div></div>';
+  const greet = '<section class="hero">' +
+    '<svg class="hero-orn" viewBox="0 0 320 210" aria-hidden="true" preserveAspectRatio="none">' +
+      '<path d="M8 205V96C8 46 76 10 160 10s152 36 152 86v109" fill="none" stroke="url(#hg)" stroke-width="1.6"/>' +
+      '<path d="M24 205V100C24 58 86 26 160 26s136 32 136 74v105" fill="none" stroke="url(#hg)" stroke-width=".9" opacity=".65"/>' +
+      '<defs><linearGradient id="hg" x1="0" y1="0" x2="1" y2="1">' +
+        '<stop offset="0" stop-color="#F4E2B6"/><stop offset=".5" stop-color="#E3C287"/><stop offset="1" stop-color="#B08A45"/>' +
+      '</linearGradient></defs>' +
+      '<g stroke="url(#hg)" stroke-width="1.2" opacity=".55" stroke-linecap="round">' +
+        '<path d="M160 34v-14"/><path d="M120 42l-6-12"/><path d="M200 42l6-12"/>' +
+      '</g>' +
+    '</svg>' +
+    '<div class="hero-glow" aria-hidden="true"></div>' +
+    '<div class="hero-name">بِيَان</div>' +
+    '<div class="hero-tag">بِلِسَانٍ عَرَبِيٍّ مُبِينٍ</div>' +
+    '<div class="hero-rule"><span></span><i>❖</i><span></span></div>' +
+    '<div class="hero-meta"><span class="hero-salam">السلام عليكم</span><span class="hero-dot">•</span><span>' + hijri + '</span></div>' +
+  '</section>';
 
   const hero = '<section class="hp-card">' +
     '<div class="hp-head"><span class="hp-label">الصلاة القادمة</span><span id="hp-loc">—</span></div>' +
@@ -1339,9 +1353,13 @@ function viewTasbih() {
    RADIO
    ============================================================ */
 const RADIO = [
-  { id: 'tarateel', name: 'إذاعة القرآن الكريم — ترتيل متواصل', url: 'https://qurango.net/radio/tarateel', d: 'تلاوات متواصلة على مدار اليوم' },
+  { id: 'tarateel', name: 'إذاعة القرآن الكريم — ترتيل متواصل', url: 'https://qurango.net/radio/tarateel', d: 'قرآن كريم على مدار اليوم' },
+  { id: 'bbc-ar', name: 'بي بي سي عربي — أخبار', url: 'https://stream.live.vc.bbcmedia.co.uk/bbc_arabic_radio', d: 'إذاعة إخبارية' },
   { id: 'basit', name: 'عبد الباسط عبد الصمد', url: 'https://qurango.net/radio/abdulbasit_abdulsamad', d: 'تلاوات متواصلة' },
+  { id: 'france-inter', name: 'France Inter — عام', url: 'https://icecast.radiofrance.fr/franceinter-midfi.mp3', d: 'إذاعة عامة' },
   { id: 'ajamy', name: 'أحمد بن علي العجمي', url: 'https://qurango.net/radio/ahmad_alajmy', d: 'تلاوات متواصلة' },
+  { id: 'srg', name: 'SRF — عام', url: 'https://stream.srg-ssr.ch/m/rsc_de/mp3_128', d: 'إذاعة عامة' },
+  { id: 'somafm', name: 'SomaFM Groove Salad — موسيقى هادئة', url: 'https://ice1.somafm.com/groovesalad-128-mp3', d: 'موسيقى هادئة' },
   { id: 'dosari', name: 'ياسر الدوسري', url: 'https://qurango.net/radio/yasser_aldosari', d: 'تلاوات متواصلة' },
   { id: 'shuraim', name: 'سعود الشريم', url: 'https://qurango.net/radio/saud_alshuraim', d: 'تلاوات متواصلة' },
   { id: 'jaber', name: 'علي جابر', url: 'https://qurango.net/radio/ali_jaber', d: 'تلاوات متواصلة' },
@@ -1392,7 +1410,7 @@ radioAudio.addEventListener('error', () => {
 });
 
 function viewRadio() {
-  setChrome('radio', 'إذاعة القرآن الكريم', false, '');
+  setChrome('radio', 'بث مباشر متنوع', false, '');
   const list = RADIO.map((s) => (
     '<a href="#" data-st="' + s.id + '">' +
       '<span class="num-badge"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="2.2"/><path d="M8.2 8.2a5.4 5.4 0 0 0 0 7.6M15.8 15.8a5.4 5.4 0 0 0 0-7.6M5.4 5.4a9.4 9.4 0 0 0 0 13.2M18.6 18.6a9.4 9.4 0 0 0 0-13.2"/></svg></span>' +
@@ -1404,10 +1422,14 @@ function viewRadio() {
 
   $('#app').innerHTML =
     '<div class="card radio-hero">' +
-      '<div class="radio-hero-t">إذاعة القرآن الكريم</div>' +
-      '<div class="radio-hero-s">بث متواصل — محتاج إنترنت، ولو مصدر تعطّل بنجرب اللي بعده لوحدنا</div>' +
+      '<div class="radio-hero-t">بث مباشر متنوع</div>' +
+      '<div class="radio-hero-s">قرآن وأخبار وإذاعات عامة — محتاج إنترنت، ولو مصدر تعطّل بنجرب اللي بعده لوحدنا</div>' +
     '</div>' +
     '<div class="list">' + list + '</div>' +
+    '<a class="card official" href="https://www.maspero.eg/stream/7" target="_blank" rel="noopener">' +
+      '<div class="official-t">إذاعة القرآن الكريم من القاهرة — البث الرسمي</div>' +
+      '<div class="official-s">بيفتح مشغّل الهيئة الوطنية للإعلام في تاب جديد · بثها المباشر بيشتغل على http بس، فالموبايل بيمنعه جوه التطبيق</div>' +
+    '</a>' +
     '<div class="section-title">تشغيل متواصل لقارئ</div>' +
     '<div class="card"><div class="chips">' + reciters + '</div>' +
       '<p class="muted small" style="margin:10px 0 0">اختار القارئ، والمشغّل هيكمّل السورة اللي بعدها لوحده لآخر المصحف. تقدر توقف من الشريط اللي تحت.</p>' +
