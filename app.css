@@ -378,3 +378,47 @@ html[data-theme="dark"] .hero { box-shadow: 0 14px 30px rgba(0,0,0,.4); }
 .theme-btn { font-size: 17px; }
 .tile.hajj { --t-c: #9a6b1f; --t-soft: #f7ecd8; }
 html[data-theme="dark"] .tile.hajj { --t-c: #e0b25e; --t-soft: #2a2416; }
+
+/* ---------- tajweed colours + legend (palette from AlQuran Cloud tajweed guide) ---------- */
+.tj-h, .tj-l, .tj-s { color: #9a9a9a; }
+.tj-n { color: #537fff; }
+.tj-p { color: #4050ff; }
+.tj-o { color: #2144c1; }
+.tj-m { color: #000ebc; }
+.tj-q { color: #dd0008; }
+.tj-f { color: #9400a8; }
+.tj-c { color: #d500b7; }
+.tj-w { color: #4a9c00; }
+.tj-i { color: #0e9fd1; }
+.tj-a { color: #169777; }
+.tj-u { color: #127c00; }
+.tj-d, .tj-b { color: #8d8d8d; }
+.tj-g { color: #e06c00; }
+
+.reader-tools { display: flex; gap: 8px; margin: 12px 0 0; }
+.reader-tools .chip { flex: 1; text-align: center; }
+.tj-legend { background: var(--card, #fff); border: 1px solid var(--line, #e6e1d6); border-radius: 16px; padding: 12px 14px; margin-top: 10px; }
+.tj-legend-head { font-weight: 800; font-size: 14px; margin-bottom: 8px; color: var(--accent); }
+.tj-legend-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 12px; }
+.tj-legend-item { display: flex; align-items: center; gap: 6px; font-size: 13px; }
+.tj-dot { width: 11px; height: 11px; border-radius: 50%; background: currentColor; flex: none; }
+.tj-name { font-weight: 700; }
+.tj-note { color: var(--muted, #8a8578); font-size: 11px; }
+.player-ctrl #p-tarteel { width: auto; min-width: 46px; padding: 0 8px; font-size: 12px; font-weight: 800; }
+.player-ctrl #p-tarteel.on { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+html[data-theme="dark"] .tj-h, html[data-theme="dark"] .tj-l, html[data-theme="dark"] .tj-s,
+html[data-theme="dark"] .tj-d, html[data-theme="dark"] .tj-b { color: #93a3bd; }
+html[data-theme="dark"] .tj-n { color: #7fa8ff; }
+html[data-theme="dark"] .tj-p { color: #8f9dff; }
+html[data-theme="dark"] .tj-o { color: #9db0ff; }
+html[data-theme="dark"] .tj-m { color: #b3bcff; }
+html[data-theme="dark"] .tj-q { color: #ff6b72; }
+html[data-theme="dark"] .tj-f { color: #d77bf0; }
+html[data-theme="dark"] .tj-c { color: #f06bd8; }
+html[data-theme="dark"] .tj-w { color: #8fd44a; }
+html[data-theme="dark"] .tj-i { color: #5bd4f5; }
+html[data-theme="dark"] .tj-a { color: #3fd3a8; }
+html[data-theme="dark"] .tj-u { color: #6ad45c; }
+html[data-theme="dark"] .tj-g { color: #ffa45c; }
+html[data-theme="dark"] .tj-legend { background: #141d2d; border-color: #24314a; }

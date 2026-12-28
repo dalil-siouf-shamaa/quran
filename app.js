@@ -60,7 +60,7 @@ const store = {
 };
 
 const settings = Object.assign(
-  { font: 27, reciter: RECITERS[0].id, loc: null, method: null },
+  { font: 27, reciter: RECITERS[0].id, loc: null, method: null, tajweed: true, tarteel: false },
   store.get('settings', {})
 );
 const saveSettings = () => store.set('settings', settings);
@@ -74,6 +74,136 @@ async function getJSON(url) {
   return res.json();
 }
 
+/* ---------- tajweed colouring (ready-made quran-tajweed encoding) ---------- */
+let tajweedLoading = null;
+function loadTajweed() {
+  if (state.tajweed) return Promise.resolve(state.tajweed);
+  if (tajweedLoading) return tajweedLoading;
+  tajweedLoading = getJSON('tajweed.json')
+    .then((d) => { state.tajweed = d; tajweedLoading = null; refreshReader(); return d; })
+    .catch(() => { tajweedLoading = null; return null; });
+  return tajweedLoading;
+}
+
+const TJ_RULES = [
+  ['n', 'مدّ طبيعي', 'حركتان'],
+  ['p', 'مدّ جائز', '٢ أو ٤ أو ٦'],
+  ['o', 'مدّ واجب', '٤–٥ حركات'],
+  ['m', 'مدّ لازم', '٦ حركات'],
+  ['q', 'قلقلة', 'قُطْب جَدٍّ'],
+  ['g', 'غنّة', 'حركتان'],
+  ['f', 'إخفاء', 'بعد النون الساكنة والتنوين'],
+  ['c', 'إخفاء شفوي', 'بعد الميم الساكنة'],
+  ['i', 'إقلاب', 'نون ساكنة قبل الباء'],
+  ['a', 'إدغام بغنّة', 'ينمو'],
+  ['u', 'إدغام بغير غنّة', 'ل ر'],
+  ['w', 'إدغام شفوي', 'ميم ساكنة قبل ميم'],
+  ['d', 'إدغام متجانسين', ''],
+  ['b', 'إدغام متقاربين', ''],
+  ['h', 'همزة وصل', 'لا تُنطق'],
+  ['l', 'لام شمسية', 'لا تُنطق'],
+  ['s', 'حرف صامت', 'لا يُنطق'],
+];
+
+// Harakat, shadda, madda, tatweel and waqf marks must stay in the same text run as
+// the letter they sit on, or the browser draws them detached (dotted-circle boxes).
+const TJ_JOIN = /[\u0610-\u061A\u0640\u064B-\u065F\u0670\u06D6-\u06ED\u08D3-\u08FF\uFEFF\u200c]/;
+
+function tajweedHTML(markup) {
+  const chars = [];
+  const stack = [];
+  let i = 0;
+  while (i < markup.length) {
+    const c = markup[i];
+    if (c === '[') {
+      const m = /^\[([a-z]+)\[/.exec(markup.slice(i));
+      if (!m) { chars.push({ c: c, rule: stack.length ? stack[stack.length - 1] : null }); i += 1; continue; }
+      stack.push(m[1]);
+      i += m[0].length;
+    } else if (c === ']') {
+      if (stack.length) stack.pop();
+      i += 1;
+    } else {
+      chars.push({ c: c, rule: stack.length ? stack[stack.length - 1] : null });
+      i += 1;
+    }
+  }
+  for (let k = 1; k < chars.length; k++) {
+    if (chars[k].rule && TJ_JOIN.test(chars[k].c) && chars[k].c !== ' ' && chars[k].rule !== chars[k - 1].rule) {
+      // Pull the base letter (and its marks) into this run so the mark never sits alone.
+      let j = k - 1;
+      while (j >= 0 && TJ_JOIN.test(chars[j].c)) j--;
+      if (j >= 0 && chars[j].c !== ' ') {
+        for (let x = j; x <= k; x++) chars[x].rule = chars[k].rule;
+      }
+    }
+  }
+  // A coloured run that starts on a tatweel (kashida) makes the browser draw the madda
+  // on its own (a dotted circle). Leave those letters in the plain run instead.
+  for (let k = 0; k < chars.length; k++) {
+    if (chars[k].c === '\u0640') {
+      chars[k].rule = null;
+      let x = k + 1;
+      while (x < chars.length && TJ_JOIN.test(chars[x].c)) { chars[x].rule = null; x += 1; }
+    }
+  }
+  let html = '';
+  let run = null;
+  let buf = '';
+  const flush = () => {
+    if (!buf) return;
+    html += run ? '<span class="tj tj-' + run + '">' + buf + '</span>' : buf;
+    buf = '';
+  };
+  for (let k = 0; k < chars.length; k++) {
+    if (chars[k].rule !== run) { flush(); run = chars[k].rule; }
+    buf += esc(chars[k].c);
+  }
+  flush();
+  return html;
+}
+
+function lastSpaceOutsideTags(html) {
+  let inTag = false;
+  let last = -1;
+  for (let i = 0; i < html.length; i++) {
+    const c = html[i];
+    if (c === '<') inTag = true;
+    else if (c === '>') inTag = false;
+    else if (c === ' ' && !inTag) last = i;
+  }
+  return last;
+}
+
+function ayahInner(n, i) {
+  const plain = state.quran.surahs[n - 1].ayahs[i];
+  const arr = settings.tajweed && state.tajweed && state.tajweed[String(n)];
+  const body = arr ? tajweedHTML(arr[i]) : esc(plain);
+  const num = '<span class="num">' + ar(i + 1) + '</span>';
+  const k = lastSpaceOutsideTags(body);
+  if (k < 0) return '<span class="tail">' + body + num + '</span>';
+  return body.slice(0, k + 1) + '<span class="tail">' + body.slice(k + 1) + num + '</span>';
+}
+
+function ayahHTML(n, i) {
+  return '<span class="ayah" data-a="' + (i + 1) + '">' + ayahInner(n, i) + '</span> ';
+}
+
+function refreshReader() {
+  const m = /^#\/surah\/(\d+)/.exec(location.hash);
+  if (!m || !state.quran) return;
+  const n = +m[1];
+  $$('.ayah').forEach((el) => { el.innerHTML = ayahInner(n, +el.dataset.a - 1); });
+}
+
+function legendHTML() {
+  return '<div class="tj-legend-head">مفتاح ألوان التجويد</div>' +
+    '<div class="tj-legend-grid">' +
+    TJ_RULES.map(([code, name, note]) => '<div class="tj-legend-item"><span class="tj-dot tj-' + code + '"></span><span class="tj-name">' + name + '</span>' + (note ? '<span class="tj-note">' + note + '</span>' : '') + '</div>').join('') +
+    '</div>' +
+    '<div class="muted small" style="margin-top:8px">الترميز جاهز من نسخة quran-tajweed على AlQuran Cloud، والنص العثماني من Quran.com. قد تختلف بعض علامات الرسم اختلافًا طفيفًا بين النسختين.</div>';
+}
+
 async function boot() {
   try {
     const [quran, adhkar, countries] = await Promise.all([
@@ -81,6 +211,7 @@ async function boot() {
     ]);
     state.quran = quran; state.adhkar = adhkar; state.countries = countries;
     router();
+    if (settings.tajweed) loadTajweed();
   } catch (e) {
     $('#app').innerHTML = '<div class="card"><h3>تعذر تحميل بيانات التطبيق</h3><p class="muted">اتأكد من الاتصال بالإنترنت وجرب تحديث الصفحة.</p></div>';
   }
@@ -122,14 +253,17 @@ function showPlayer(show) {
 function updatePlayerBar() {
   const surah = state.quran ? state.quran.surahs[player.surah - 1] : null;
   $('#p-title').textContent = surah ? 'سورة ' + surah.name : '—';
-  $('#p-sub').textContent = player.ayah ? 'الآية ' + player.ayah + ' • ' + reciterName(settings.reciter) : reciterName(settings.reciter);
+  const tart = settings.tarteel ? ' • ترتيل ×' + ar(player.repeatLeft || 3) : '';
+  $('#p-sub').textContent = (player.ayah ? 'الآية ' + player.ayah + ' • ' + reciterName(settings.reciter) : reciterName(settings.reciter)) + tart;
   $('#p-play').textContent = player.playing ? '❚❚' : '▶';
 }
 
-function playAyah(s, a) {
+function playAyah(s, a, repeatLeft) {
   if (typeof radioPlaying !== 'undefined' && radioPlaying) stopRadio();
   player.surah = s; player.ayah = a;
+  player.repeatLeft = repeatLeft == null ? (settings.tarteel ? 3 : 1) : repeatLeft;
   audio.src = audioURL(s, a);
+  audio.playbackRate = settings.tarteel ? 0.75 : 1;
   audio.play().then(() => {
     player.playing = true;
     updatePlayerBar();
@@ -151,6 +285,13 @@ function stopAudio() {
 }
 
 audio.addEventListener('ended', () => {
+  if (settings.tarteel && player.repeatLeft > 1) {
+    player.repeatLeft -= 1;
+    audio.currentTime = 0;
+    audio.play().catch(() => {});
+    updatePlayerBar();
+    return;
+  }
   const surah = state.quran.surahs[player.surah - 1];
   if (player.ayah < surah.ayahs.length) {
     playAyah(player.surah, player.ayah + 1);
@@ -166,6 +307,17 @@ audio.addEventListener('ended', () => {
 });
 
 function initPlayerControls() {
+  const tartBtn = $('#p-tarteel');
+  const syncTarteel = () => { if (tartBtn) tartBtn.classList.toggle('on', !!settings.tarteel); };
+  syncTarteel();
+  if (tartBtn) tartBtn.addEventListener('click', () => {
+    settings.tarteel = !settings.tarteel;
+    saveSettings();
+    syncTarteel();
+    player.repeatLeft = settings.tarteel ? 3 : 1;
+    audio.playbackRate = settings.tarteel ? 0.75 : 1;
+    updatePlayerBar();
+  });
   $('#p-play').addEventListener('click', () => {
     if (radioPlaying) { stopRadio(); showPlayer(false); return; }
     if (player.playing) { stopAudio(); return; }
@@ -361,14 +513,7 @@ function viewSurah(n, q) {
   setChrome('surah', 'سورة ' + surah.name, true, fontBtn);
   document.title = 'سورة ' + surah.name;
 
-  const ayahsHTML = surah.ayahs.map((t, i) => {
-    // Keep the last word and the ayah number on the same line, so the number never sits alone.
-    const words = t.split(' ');
-    const tail = words.pop();
-    const head = words.join(' ');
-    return '<span class="ayah" data-a="' + (i + 1) + '">' + (head ? esc(head) + ' ' : '') +
-      '<span class="tail">' + esc(tail) + '<span class="num">' + ar(i + 1) + '</span></span></span> ';
-  }).join('');
+  const ayahsHTML = surah.ayahs.map((t, i) => ayahHTML(n, i)).join('');
 
   const prev = surah.n > 1 ? '<a class="btn ghost small" href="#/surah/' + (surah.n - 1) + '">‹ السابقة</a>' : '<span></span>';
   const next = surah.n < 114 ? '<a class="btn small" href="#/surah/' + (surah.n + 1) + '">التالية ›</a>' : '<span></span>';
@@ -377,6 +522,10 @@ function viewSurah(n, q) {
     '<div class="reader-head"><div class="sname">سورة ' + esc(surah.name) + '</div>' +
     '<div class="smeta">' + (surah.type === 'm' ? 'مكية' : 'مدنية') + ' • ' + ar(surah.ayahs.length) + ' آية</div></div>' +
     (surah.n !== 1 && surah.n !== 9 ? '<div class="basmala">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>' : '') +
+    '<div class="reader-tools">' +
+    '<button class="chip tj-toggle' + (settings.tajweed ? ' on' : '') + '" id="tj-toggle">التجويد الملوّن</button>' +
+    '<button class="chip" id="tj-legend-btn">مفتاح الألوان</button></div>' +
+    '<div class="tj-legend" id="tj-legend" hidden>' + legendHTML() + '</div>' +
     '<div class="quran" id="quran">' + ayahsHTML + '</div>' +
     '<div class="row" style="justify-content:space-between;margin:18px 0">' + prev + next + '</div>';
 
@@ -387,6 +536,14 @@ function viewSurah(n, q) {
   $('#font-up').onclick = () => { settings.font = Math.min(46, settings.font + 2); saveSettings(); document.documentElement.style.setProperty('--font-quran', settings.font + 'px'); };
   $('#font-down').onclick = () => { settings.font = Math.max(20, settings.font - 2); saveSettings(); document.documentElement.style.setProperty('--font-quran', settings.font + 'px'); };
   $('#play-surah').onclick = () => playAyah(surah.n, 1);
+  $('#tj-toggle').onclick = () => {
+    settings.tajweed = !settings.tajweed;
+    saveSettings();
+    $('#tj-toggle').classList.toggle('on', settings.tajweed);
+    if (settings.tajweed) loadTajweed();
+    refreshReader();
+  };
+  $('#tj-legend-btn').onclick = () => { const l = $('#tj-legend'); l.hidden = !l.hidden; };
 
   $$('.ayah').forEach((el) => {
     el.addEventListener('click', () => {
@@ -1215,6 +1372,7 @@ function viewAbout() {
     '<p><b>التلاوات:</b> ملفات صوتية لكل آية من موقع EveryAyah.com، بقراءة الشيوخ: العفاسي، عبد الباسط، الحصري، المنشاوي، السديس، المعيقلي، الغامدي، العجمي.</p>' +
     '<p><b>مواقيت الصلاة:</b> خدمة AlAdhan.com، وطرق الحساب متاحة للاختيار (المصرية، أم القرى، رابطة العالم الإسلامي، وغيرها).</p>' +
     '<p><b>القبلة:</b> تُحسب داخل جهازك رياضيًا من إحداثياتك إلى إحداثيات الكعبة (٢١٫٤٢٢٥° شمالًا، ٣٩٫٨٢٥٢° شرقًا).</p>' +
+    '<p><b>التجويد الملوّن:</b> ترميز أحكام التجويد جاهز من نسخة <b>quran-tajweed</b> المنشورة على AlQuran Cloud (وهي مبنية على مصحف المدينة)، مع مفتاح ألوان لكل حكم. وضع الترتيل البطيء يعيد الآية ثلاث مرات بسرعة أهدأ.</p>' +
     '<p><b>الخط:</b> خط «مصحف المدينة» (KFGQPC Uthmanic Hafs) لكتابة المصحف، ومعه خط «أميري قرآن» كبديل.</p>' +
     '<p><b>الأذكار:</b> من كتاب «حصن المسلم من أذكار الكتاب والسنة» للشيخ سعيد بن علي بن وهف القحطاني، مع ذكر المصدر والحديث لكل ذكر. أذكار الصباح والمساء بنص مشكول كامل من قاعدة بيانات مفتوحة مبنية على نفس الكتاب.</p>' +
     '<p class="muted small">لو لاحظت خطأ في نص آية أو ذكر، بلّغ عنه، والنص القرآني يُراجع دائمًا على المصحف المطبوع.</p></div>' +
