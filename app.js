@@ -350,7 +350,7 @@ function initPlayerControls() {
 
 /* ---------- top bar / tabs ---------- */
 const TITLES = {
-  home: 'نور البيان', surah: 'المصحف', listen: 'التلاوات', prayer: 'المواقيت',
+  home: 'بيان', surah: 'المصحف', listen: 'التلاوات', prayer: 'المواقيت',
   qibla: 'القبلة', adhkar: 'الأذكار', tasbih: 'المسبحة', radio: 'الإذاعة', calendar: 'التقويم', teach: 'التعليم', hajj: 'الحج والعمرة', about: 'عن التطبيق',
 };
 
@@ -408,7 +408,7 @@ window.addEventListener('hashchange', router);
    HOME
    ============================================================ */
 function viewHome() {
-  setChrome('home', 'نور البيان', false, '');
+  setChrome('home', 'بيان', false, '');
   const last = store.get('lastRead', null);
   const surahs = state.quran.surahs;
   const hj = hijriOf(new Date());
@@ -1457,7 +1457,7 @@ function viewAbout() {
   setChrome('about', 'عن التطبيق', true, '');
   $('#back').onclick = () => { if (history.length > 1) history.back(); else location.hash = '#/'; };
   $('#app').innerHTML =
-    '<div class="card"><h2 style="margin-top:0">نور البيان</h2>' +
+    '<div class="card"><h2 style="margin-top:0">بيان</h2>' +
     '<p>تطبيق مجاني بالكامل، بدون إعلانات وبدون تتبع وبدون تسجيل. يشتغل على الموبايل ويمكن تثبيته على الشاشة الرئيسية من قايمة المتصفح («إضافة إلى الشاشة الرئيسية»).</p>' +
     '<p class="muted small">الإصدار الأول: المصحف كامل، تلاوات لثمانية شيوخ، مواقيت الصلاة والقبلة، وأذكار الصباح والمساء مع بقية أبواب حصن المسلم.</p></div>' +
 
