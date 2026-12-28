@@ -180,11 +180,12 @@ function initPlayerControls() {
 
 /* ---------- top bar / tabs ---------- */
 const TITLES = {
-  home: 'القرآن الكريم', surah: 'المصحف', listen: 'التلاوات', prayer: 'مواقيت الصلاة',
-  qibla: 'القبلة', adhkar: 'الأذكار', about: 'عن التطبيق',
+  home: 'القرآن الكريم', surah: 'المصحف', listen: 'التلاوات', prayer: 'المواقيت',
+  qibla: 'القبلة', adhkar: 'الأذكار', tasbih: 'المسبحة', about: 'عن التطبيق',
 };
 
 function setChrome(route, title, showBack, actionsHTML) {
+  document.documentElement.dataset.section = route;
   const bar = $('#topbar');
   bar.hidden = false;
   $('#title').textContent = title || TITLES[route] || 'القرآن الكريم';
@@ -220,6 +221,7 @@ function router() {
   if (route === 'prayer') return viewPrayer();
   if (route === 'qibla') return viewQibla();
   if (route === 'adhkar') return parts[1] != null ? viewAdhkarCat(parseInt(parts[1], 10)) : viewAdhkarList();
+  if (route === 'tasbih') return viewTasbih();
   if (route === 'about') return viewAbout();
   return viewHome();
 }
@@ -249,12 +251,13 @@ function viewHome() {
   hero += '</div></div>';
 
   const tiles = '<div class="tiles">' +
-    '<a class="tile" href="#/listen"><div class="t">التلاوات</div><div class="d">٨ شيوخ • آية بآية</div></a>' +
-    '<a class="tile" href="#/prayer"><div class="t">مواقيت الصلاة</div><div class="d">لأي دولة</div></a>' +
-    '<a class="tile" href="#/qibla"><div class="t">القبلة</div><div class="d">اتجاه الكعبة</div></a>' +
-    '<a class="tile" href="#/adhkar"><div class="t">الأذكار</div><div class="d">صباح ومساء و١٣٣ بابًا</div></a>' +
+    '<a class="tile listen" href="#/listen"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5l4.5 4V5.5l-4.5 4z"/><path d="M16 9a4.5 4.5 0 0 1 0 6"/><path d="M18.5 6.5a8 8 0 0 1 0 11"/></svg></span><span><span class="t">التلاوات</span><br><span class="d">٨ شيوخ • آية بآية</span></span></a>' +
+    '<a class="tile prayer" href="#/prayer"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></span><span><span class="t">مواقيت الصلاة</span><br><span class="d">لأي دولة</span></span></a>' +
+    '<a class="tile qibla" href="#/qibla"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg></span><span><span class="t">القبلة</span><br><span class="d">اتجاه الكعبة</span></span></a>' +
+    '<a class="tile adhkar" href="#/adhkar"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.8"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M18.4 5.6L17 7M7 17l-1.4 1.4"/></svg></span><span><span class="t">الأذكار</span><br><span class="d">صباح ومساء و١٣٣ بابًا</span></span></a>' +
+    '<a class="tile tasbih" href="#/tasbih"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="6.6" r="1.1"/><circle cx="17" cy="12" r="1.1"/><circle cx="12" cy="17.4" r="1.1"/><circle cx="7" cy="12" r="1.1"/></svg></span><span><span class="t">المسبحة</span><br><span class="d">عدّاد تسبيح بلمسة</span></span></a>' +
+    '<a class="tile read" href="#/"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 5.5v15"/></svg></span><span><span class="t">المصحف</span><br><span class="d">١١٤ سورة كاملة</span></span></a>' +
     '</div>';
-
   const search = '<div class="searchbar"><input type="search" id="qsearch" placeholder="ابحث في أسماء السور أو في الآيات" aria-label="بحث"></div>';
 
   const list = surahs.map((s) => (
@@ -513,7 +516,7 @@ function hijriText(h) {
 }
 
 async function viewPrayer() {
-  setChrome('prayer', 'مواقيت الصلاة', false, '');
+  setChrome('prayer', 'المواقيت', false, '');
   const loc = settings.loc;
   const locCard = locationEditorHTML(loc);
 
@@ -791,6 +794,98 @@ function viewAdhkarCat(id) {
     if (left <= 0) { card.classList.add('done'); btn.textContent = 'تم ✓'; }
     else btn.textContent = ar(left);
   }));
+}
+
+/* ============================================================
+   TASBIH
+   ============================================================ */
+const TASBIH_DHIKR = [
+  { t: 'سُبْحَانَ اللَّه', n: 'سبحان الله' },
+  { t: 'الْحَمْدُ لِلَّه', n: 'الحمد لله' },
+  { t: 'اللَّهُ أَكْبَر', n: 'الله أكبر' },
+  { t: 'لَا إِلَهَ إِلَّا اللَّه', n: 'لا إله إلا الله' },
+  { t: 'أَسْتَغْفِرُ اللَّه', n: 'أستغفر الله' },
+];
+
+function tasbihState() {
+  const s = store.get('tasbih', null);
+  const today = todayKey();
+  const base = s && typeof s.count === 'number' ? s : { d: 0, target: 33, count: 0, total: 0, day: today };
+  if (base.day !== today) { base.total = 0; base.day = today; }
+  if (typeof base.d !== 'number' || !TASBIH_DHIKR[base.d]) base.d = 0;
+  if (base.target !== 33 && base.target !== 100) base.target = 33;
+  return base;
+}
+
+function buzz(ms) {
+  if (navigator.vibrate) { try { navigator.vibrate(ms); } catch (e) {} }
+}
+
+function viewTasbih() {
+  setChrome('tasbih', 'المسبحة', false, '');
+  const st = tasbihState();
+  const chips = TASBIH_DHIKR.map((d, i) => (
+    '<button class="chip' + (i === st.d ? ' on' : '') + '" data-d="' + i + '">' + esc(d.n) + '</button>'
+  )).join('');
+
+  $('#app').innerHTML =
+    '<div class="chips tasbih-chips" style="justify-content:center;margin:14px 0 6px">' + chips + '</div>' +
+    '<div class="tasbih-wrap">' +
+      '<button id="tasbih-btn" class="tasbih-btn" aria-label="عدّاد التسبيح">' +
+        '<span class="tb-dhikr">' + esc(TASBIH_DHIKR[st.d].t) + '</span>' +
+        '<span class="tb-count" id="tb-count">' + ar(st.count) + '</span>' +
+        '<span class="tb-target" id="tb-target">من ' + ar(st.target) + '</span>' +
+      '</button>' +
+    '</div>' +
+    '<div class="tasbih-targets">' +
+      '<button class="chip' + (st.target === 33 ? ' on' : '') + '" data-t="33">٣٣</button>' +
+      '<button class="chip' + (st.target === 100 ? ' on' : '') + '" data-t="100">١٠٠</button>' +
+      '<button class="chip" id="tb-reset">تصفير</button>' +
+    '</div>' +
+    '<p class="muted small" style="text-align:center;margin:10px 0 0">العدد بيتحفظ لوحدها لو قفلت التطبيق • إجمالي النهارده: <b id="tb-total">' + ar(st.total) + '</b></p>';
+
+  const btn = $('#tasbih-btn');
+  btn.addEventListener('click', () => {
+    const s = tasbihState();
+    s.count += 1;
+    if (s.count >= s.target) {
+      s.total += s.target;
+      s.count = 0;
+      buzz([30, 40, 60]);
+      btn.classList.add('done');
+      setTimeout(() => btn.classList.remove('done'), 450);
+      $('#tb-total').textContent = ar(s.total);
+    } else {
+      buzz(12);
+    }
+    store.set('tasbih', s);
+    $('#tb-count').textContent = ar(s.count);
+  });
+
+  $$('.tasbih-chips .chip').forEach((c) => c.addEventListener('click', () => {
+    const s = tasbihState();
+    s.d = +c.dataset.d;
+    store.set('tasbih', s);
+    $$('.tasbih-chips .chip').forEach((x) => x.classList.toggle('on', x === c));
+    $('.tb-dhikr').textContent = TASBIH_DHIKR[s.d].t;
+  }));
+
+  $$('.tasbih-targets .chip[data-t]').forEach((c) => c.addEventListener('click', () => {
+    const s = tasbihState();
+    s.target = +c.dataset.t;
+    s.count = 0;
+    store.set('tasbih', s);
+    $$('.tasbih-targets .chip[data-t]').forEach((x) => x.classList.toggle('on', x === c));
+    $('#tb-count').textContent = ar(0);
+    $('#tb-target').textContent = 'من ' + ar(s.target);
+  }));
+
+  $('#tb-reset').addEventListener('click', () => {
+    const s = tasbihState();
+    s.count = 0;
+    store.set('tasbih', s);
+    $('#tb-count').textContent = ar(0);
+  });
 }
 
 /* ============================================================
