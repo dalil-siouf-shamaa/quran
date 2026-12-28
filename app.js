@@ -1339,9 +1339,12 @@ function viewTasbih() {
    RADIO
    ============================================================ */
 const RADIO = [
-  { id: 'quran-live', name: 'إذاعة قرآنية — بث مباشر', url: 'https://n0e.radiojar.com/8s5u5tpdtwzuv', d: 'بث متواصل' },
-  { id: 'tarateel', name: 'إذاعة ترتيل', url: 'https://Qurango.net/radio/tarateel', d: 'تلاوات متواصلة' },
-  { id: 'ajamy', name: 'إذاعة أحمد العجمي', url: 'https://Qurango.net/radio/ahmad_alajmy', d: 'قارئ واحد على مدار اليوم' },
+  { id: 'tarateel', name: 'إذاعة القرآن الكريم — ترتيل متواصل', url: 'https://qurango.net/radio/tarateel', d: 'تلاوات متواصلة على مدار اليوم' },
+  { id: 'basit', name: 'عبد الباسط عبد الصمد', url: 'https://qurango.net/radio/abdulbasit_abdulsamad', d: 'تلاوات متواصلة' },
+  { id: 'ajamy', name: 'أحمد بن علي العجمي', url: 'https://qurango.net/radio/ahmad_alajmy', d: 'تلاوات متواصلة' },
+  { id: 'dosari', name: 'ياسر الدوسري', url: 'https://qurango.net/radio/yasser_aldosari', d: 'تلاوات متواصلة' },
+  { id: 'shuraim', name: 'سعود الشريم', url: 'https://qurango.net/radio/saud_alshuraim', d: 'تلاوات متواصلة' },
+  { id: 'jaber', name: 'علي جابر', url: 'https://qurango.net/radio/ali_jaber', d: 'تلاوات متواصلة' },
 ];
 const radioAudio = new Audio();
 radioAudio.preload = 'none';
@@ -1352,24 +1355,44 @@ function stopRadio() {
   radioPlaying = null;
 }
 
+let radioQueue = [];
+let radioSwitching = false;
+
 function playStation(st) {
   stopAudio();
-  radioAudio.src = st.url;
-  radioAudio.play().then(() => {
-    radioPlaying = st;
-    showPlayer(true);
-    $('#p-title').textContent = st.name;
-    $('#p-sub').textContent = 'بث مباشر';
-    $('#p-play').textContent = '❚❚';
-  }).catch(() => {
-    $('#p-title').textContent = st.name;
-    $('#p-sub').textContent = 'تعذر فتح البث — جرب تاني';
-    showPlayer(true);
-  });
+  radioSwitching = false;
+  radioQueue = [st].concat(RADIO.filter((x) => x.id !== st.id));
+  tryNextStation();
 }
 
+function tryNextStation() {
+  const st = radioQueue.shift();
+  showPlayer(true);
+  if (!st) {
+    radioPlaying = null;
+    $('#p-title').textContent = 'إذاعة القرآن الكريم';
+    $('#p-sub').textContent = 'تعذر فتح البث — جرب تاني';
+    return;
+  }
+  radioPlaying = st;
+  $('#p-title').textContent = st.name;
+  $('#p-sub').textContent = 'جاري الاتصال…';
+  radioAudio.src = st.url;
+  const p = radioAudio.play();
+  if (p && p.then) {
+    p.then(() => {
+      $('#p-sub').textContent = 'بث مباشر';
+      $('#p-play').textContent = '❚❚';
+    }).catch(() => { if (!radioSwitching) tryNextStation(); });
+  }
+}
+
+radioAudio.addEventListener('error', () => {
+  if (radioPlaying && !radioSwitching) tryNextStation();
+});
+
 function viewRadio() {
-  setChrome('radio', 'الإذاعة', false, '');
+  setChrome('radio', 'إذاعة القرآن الكريم', false, '');
   const list = RADIO.map((s) => (
     '<a href="#" data-st="' + s.id + '">' +
       '<span class="num-badge"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="2.2"/><path d="M8.2 8.2a5.4 5.4 0 0 0 0 7.6M15.8 15.8a5.4 5.4 0 0 0 0-7.6M5.4 5.4a9.4 9.4 0 0 0 0 13.2M18.6 18.6a9.4 9.4 0 0 0 0-13.2"/></svg></span>' +
@@ -1380,9 +1403,9 @@ function viewRadio() {
   const reciters = RECITERS.map((r) => '<button class="chip" data-r="' + r.id + '">' + esc(r.name) + '</button>').join('');
 
   $('#app').innerHTML =
-    '<div class="card" style="background:linear-gradient(150deg,#6d5bd0 0%,#8a5bd6 60%,#a25bd6 100%);color:#fff;border:0">' +
-      '<div style="font-size:20px;font-weight:700">إذاعات مباشرة</div>' +
-      '<div style="opacity:.9;font-size:13.5px">بث متواصل — محتاج إنترنت</div>' +
+    '<div class="card radio-hero">' +
+      '<div class="radio-hero-t">إذاعة القرآن الكريم</div>' +
+      '<div class="radio-hero-s">بث متواصل — محتاج إنترنت، ولو مصدر تعطّل بنجرب اللي بعده لوحدنا</div>' +
     '</div>' +
     '<div class="list">' + list + '</div>' +
     '<div class="section-title">تشغيل متواصل لقارئ</div>' +
