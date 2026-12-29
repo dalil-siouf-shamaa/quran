@@ -1764,6 +1764,46 @@ function qiblaBearing(lat, lng) {
   return (b + 360) % 360;
 }
 
+function qiblaDialSVG() {
+  let ticks = '';
+  for (let d = 0; d < 360; d += 5) {
+    const major = d % 30 === 0, mid = d % 10 === 0;
+    const len = major ? 15 : mid ? 9 : 5;
+    const w = major ? 2.2 : mid ? 1.4 : 0.9;
+    const op = major ? 1 : mid ? .62 : .34;
+    ticks += '<line x1="200" y1="26" x2="200" y2="' + (26 + len) + '" stroke="#D9B26A" stroke-width="' + w + '" stroke-linecap="round" opacity="' + op + '" transform="rotate(' + d + ' 200 200)"/>';
+  }
+  let nums = '';
+  for (let d = 0; d < 360; d += 30) {
+    const rad = (d - 90) * Math.PI / 180, r = 151;
+    const x = 200 + r * Math.cos(rad), y = 200 + r * Math.sin(rad) + 4;
+    nums += '<text x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" text-anchor="middle" class="qb-num">' + ar(d) + '</text>';
+  }
+  let dots = '';
+  for (let d = 0; d < 360; d += 6) {
+    dots += '<circle cx="200" cy="16" r="1.7" fill="#D9B26A" opacity=".55" transform="rotate(' + d + ' 200 200)"/>';
+  }
+  let dia = '';
+  for (let d = 0; d < 360; d += 15) {
+    dia += '<rect x="198.4" y="24.4" width="3.2" height="3.2" fill="none" stroke="#D9B26A" stroke-width=".8" opacity=".7" transform="rotate(' + (d + 45) + ' 200 200) rotate(45 200 26.6)"/>';
+  }
+  const pt = (a, r1, r2, w) => {
+    const A = (a - 90) * Math.PI / 180, B = (a - 90 + w) * Math.PI / 180, C = (a - 90 - w) * Math.PI / 180;
+    return 'M200 200 L' + (200 + r2 * Math.cos(B)).toFixed(1) + ' ' + (200 + r2 * Math.sin(B)).toFixed(1) +
+      ' L' + (200 + r1 * Math.cos(A)).toFixed(1) + ' ' + (200 + r1 * Math.sin(A)).toFixed(1) +
+      ' L' + (200 + r2 * Math.cos(C)).toFixed(1) + ' ' + (200 + r2 * Math.sin(C)).toFixed(1) + ' Z';
+  };
+  let rose = '';
+  [45, 135, 225, 315].forEach((a) => { rose += '<path d="' + pt(a, 78, 2.6) + '" fill="#D9B26A" opacity=".30"/>'; });
+  [0, 90, 180, 270].forEach((a) => { rose += '<path d="' + pt(a, 108, 3.4) + '" fill="#D9B26A" opacity=".55"/>'; });
+  return '<circle cx="200" cy="200" r="191" fill="none" stroke="#D9B26A" stroke-width="2"/>' +
+    '<circle cx="200" cy="200" r="183" fill="none" stroke="#D9B26A" stroke-width=".9" opacity=".65"/>' +
+    '<circle cx="200" cy="200" r="174" fill="none" stroke="#D9B26A" stroke-width=".6" opacity=".4"/>' +
+    '<circle cx="200" cy="200" r="120" fill="none" stroke="#D9B26A" stroke-width=".7" opacity=".35"/>' +
+    '<circle cx="200" cy="200" r="96" fill="none" stroke="#D9B26A" stroke-width=".7" opacity=".25" stroke-dasharray="2 5"/>' +
+    dots + dia + ticks + nums + rose;
+}
+
 function viewQibla() {
   setChrome('qibla', 'القبلة', false, '');
   const loc = settings.loc;
@@ -1773,36 +1813,63 @@ function viewQibla() {
     return;
   }
   const bearing = qiblaBearing(loc.lat, loc.lng);
+  const deg = ar(Math.round(bearing));
+
   $('#app').innerHTML =
-    '<div class="card" style="text-align:center">' +
-      '<div class="muted small">' + esc(loc.label) + ' • ' + loc.lat.toFixed(3) + '° , ' + loc.lng.toFixed(3) + '°</div>' +
-      '<div class="compass-wrap"><div class="compass"><div class="needle" id="needle"><div class="arrow"></div></div>' +
-      '<div class="deg" id="deg" dir="ltr">' + ar(Math.round(bearing)) + '°</div></div></div>' +
-      '<p class="small">اتجاه القبلة <b>' + ar(Math.round(bearing)) + '°</b> من الشمال (باتجاه عقارب الساعة).</p>' +
-      '<p class="muted small" id="compass-note">لو البوصلة مش بتتحرك، وجّه الموبايل بحيث أعلى الشاشة يبقى الشمال، والقبلة تبقى على الزاوية اللي فوق.</p>' +
-      '<button class="btn small ghost" id="ask-compass" hidden>شغّل البوصلة</button>' +
-    '</div>' + locationEditorHTML(loc);
+    '<section class="qb-wrap">' +
+      '<div class="qb-head">اتجاه القبلة من <b>' + esc(loc.label) + '</b></div>' +
+      '<div class="qb-ring">' +
+        '<svg class="qb-svg" viewBox="0 0 400 400" aria-hidden="true">' +
+          '<g id="qb-dial">' + qiblaDialSVG() +
+            '<text x="200" y="200" text-anchor="middle" class="qb-card" transform="translate(0,-112)">شمال</text>' +
+            '<text x="200" y="200" text-anchor="middle" class="qb-card" transform="translate(0,120)">جنوب</text>' +
+            '<text x="200" y="200" text-anchor="middle" class="qb-card" transform="translate(118,5)">شرق</text>' +
+            '<text x="200" y="200" text-anchor="middle" class="qb-card" transform="translate(-118,5)">غرب</text>' +
+          '</g>' +
+          '<g id="qb-needle">' +
+            '<path d="M200 56 L210 198 L200 212 L190 198 Z" fill="url(#qbg)" stroke="#E8C98A" stroke-width="1"/>' +
+            '<path d="M200 348 L208 200 L200 190 L192 200 Z" fill="#D9B26A" opacity=".35"/>' +
+            '<g transform="translate(200,40)"><rect x="-13" y="-13" width="26" height="26" rx="3" fill="#0B1220" stroke="#D9B26A" stroke-width="2"/>' +
+            '<rect x="-13" y="-3" width="26" height="6" fill="#D9B26A" opacity=".85"/>' +
+            '<rect x="-4" y="3" width="8" height="10" fill="#D9B26A" opacity=".7"/></g>' +
+            '<defs><linearGradient id="qbg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF3D6"/><stop offset=".55" stop-color="#E3C287"/><stop offset="1" stop-color="#B08A45"/></linearGradient></defs>' +
+          '</g>' +
+          '<circle cx="200" cy="200" r="8" fill="#0B1220" stroke="#D9B26A" stroke-width="2.4"/>' +
+          '<circle cx="200" cy="200" r="2.6" fill="#E8C98A"/>' +
+        '</svg>' +
+      '</div>' +
+      '<div class="qb-deg" id="qb-deg" dir="ltr">' + deg + '°</div>' +
+      '<div class="qb-sub" id="qb-sub">من الشمال الحقيقي</div>' +
+      '<p class="qb-hint" id="qb-hint">وجّه الموبايل بحيث أعلى الشاشة يبقى الشمال، وخلي السهم الذهبي ناحية الكعبة.</p>' +
+      '<button class="btn small" id="ask-compass" hidden>شغّل بوصلة الجهاز</button>' +
+    '</section>' +
+    locationEditorHTML(loc);
   bindLocationEditor();
 
-  const needle = $('#needle');
-  needle.style.transform = 'rotate(' + bearing + 'deg)'; // no device heading yet: phone held with its top to the north
-  let last = null;
-  const apply = (heading) => {
-    last = heading;
-    needle.style.transform = 'rotate(' + (bearing - heading) + 'deg)';
-    $('#deg').textContent = ar(Math.round(bearing)) + '°';
-    $('#deg').dir = 'ltr';
-    $('#compass-note').textContent = 'بوصلة الجهاز شغالة — لف الموبايل لحد ما السهم يبقى لفوق.';
+  const dial = $('#qb-dial'), needle = $('#qb-needle');
+  const setHeading = (h) => {
+    dial.style.transform = 'rotate(' + (-h) + 'deg)';
+    needle.style.transform = 'rotate(' + (bearing - h) + 'deg)';
   };
-
+  setHeading(0);
+  let last = null, live = false;
+  const apply = (h) => {
+    last = h;
+    if (!live) {
+      live = true;
+      const sub = $('#qb-sub'); if (sub) sub.textContent = 'البوصلة شغالة — لف الموبايل لحد ما السهم يبقى ناحية الكعبة';
+      const hint = $('#qb-hint'); if (hint) hint.textContent = 'السهم الذهبي بيشاور على القبلة، والكعبة على الاتجاه الصح. الحركة بتتظبط مع بوصلة الجهاز.';
+    }
+    setHeading(h);
+  };
+  const handler = (e) => {
+    let h = null;
+    if (typeof e.webkitCompassHeading === 'number') h = e.webkitCompassHeading;
+    else if (e.alpha != null && (e.absolute || e.type === 'deviceorientationabsolute')) h = (360 - e.alpha) % 360;
+    else if (e.alpha != null && last === null) h = (360 - e.alpha) % 360;
+    if (h != null && !isNaN(h)) apply(h);
+  };
   const attach = () => {
-    const handler = (e) => {
-      let heading = null;
-      if (typeof e.webkitCompassHeading === 'number') heading = e.webkitCompassHeading;
-      else if (e.alpha != null && (e.absolute || e.type === 'deviceorientationabsolute')) heading = (360 - e.alpha) % 360;
-      else if (e.alpha != null && last === null) heading = (360 - e.alpha) % 360;
-      if (heading != null) apply(heading);
-    };
     window.addEventListener('deviceorientationabsolute', handler, true);
     window.addEventListener('deviceorientation', handler, true);
     compassStop = () => {
@@ -1810,14 +1877,11 @@ function viewQibla() {
       window.removeEventListener('deviceorientation', handler, true);
     };
   };
-
   if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
     const btn = $('#ask-compass');
     btn.hidden = false;
     btn.addEventListener('click', () => {
-      DeviceOrientationEvent.requestPermission().then((r) => {
-        if (r === 'granted') { btn.hidden = true; attach(); }
-      }).catch(() => {});
+      DeviceOrientationEvent.requestPermission().then((r) => { if (r === 'granted') { btn.hidden = true; attach(); } }).catch(() => {});
     });
   } else if (typeof DeviceOrientationEvent !== 'undefined') {
     attach();
