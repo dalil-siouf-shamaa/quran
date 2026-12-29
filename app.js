@@ -1500,7 +1500,7 @@ function mpNaturalWidth(box, vw) {
   });
   return W;
 }
-/* اختيار أكبر حجم خط ممكن: العرض مسموح يزيد عن الشاشة (سحب أفقي زي تكبير المصحف الورقي) */
+/* أكبر حجم خط ممكن لكل صفحة على حدة: أوسع سطر يملأ عرض الشاشة بالظبط، من غير أي سحب أفقي */
 function fitMushaf() {
   const body = $('#mp-body'), box = $('#mp-lines');
   if (!box || !body) return;
@@ -1509,34 +1509,33 @@ function fitMushaf() {
   const n = box.querySelectorAll('.mp-line').length || 15;
   const LH = 1.24;
   const cap = Math.min(34, Math.max(18, settings.pfs || 26));
-  const maxW = Math.round(Math.max(vw * 1.62, vw + 40));
-  const hFit = Math.floor(H / (n * LH));      // أقصى حجم يسمح بكل السطور رأسيًا
-  let hi = Math.min(cap, hFit), lo = 11;
-  for (let i = 0; i < 9; i++) {
+  const hFit = Math.floor(H / (n * LH));      // سقف رأسي: ١٥ سطر لازم يسكنوا في الورقة
+  let hi = Math.min(cap, hFit), lo = 10;
+  box.style.width = vw + 'px';
+  const wraps = [...box.querySelectorAll('.mp-line .mp-lw')];
+  for (let i = 0; i < 10; i++) {
     const mid = (lo + hi) / 2;
     box.style.setProperty('--mp-fs', mid.toFixed(2) + 'px');
-    const W = mpNaturalWidth(box, vw);
-    if (W > maxW) hi = mid; else lo = mid;
+    justifyMushaf(box, vw);
+    const over = box.scrollHeight > box.clientHeight + 8 ||
+      wraps.some((w) => w.getBoundingClientRect().width > vw + 0.5);
+    if (over) hi = mid; else lo = mid;
   }
   let fs = lo;
-  box.style.setProperty('--mp-fs', fs.toFixed(2) + 'px');
-  let nat = mpNaturalWidth(box, vw);
-  /* لو الفرق بسيط جدًا، صغّر شعرة بدل ما تقص كلمة */
-  const PAD = 14;                       // حشو يمين وشمال الورقة
-  if (nat + PAD > vw && nat + PAD < vw * 1.10) {
-    fs = fs * ((vw - PAD - 2) / nat);
+  for (let k = 0; k < 5; k++) {          // أمان: مفيش أي كلمة تعدي حرف الشاشة
     box.style.setProperty('--mp-fs', fs.toFixed(2) + 'px');
-    nat = mpNaturalWidth(box, vw);
+    justifyMushaf(box, vw);
+    if (!wraps.some((w) => w.getBoundingClientRect().width > vw + 0.5)) break;
+    fs = fs * 0.985;
   }
-  const target = Math.max(vw, Math.min(Math.ceil(nat) + PAD + 2, maxW));
-  box.style.width = target + 'px';
-  justifyMushaf(box, target);
-  body.scrollLeft = 0;                        // ابدأ من أول السطر (يمين الصفحة)
+  box.style.width = vw + 'px';
+  justifyMushaf(box, vw);
+  body.scrollLeft = 0;
   state.mpFs = fs;
-  state.mpW = target;
+  state.mpW = vw;
 }
 function justifyMushaf(box, target) {
-  const wid = (target || box.clientWidth) - 16;
+  const wid = (target || box.clientWidth) - 1;
   const fs = parseFloat(getComputedStyle(box).fontSize) || 20;
   [...box.querySelectorAll('.mp-line .mp-lw')].forEach((w) => {
     w.style.wordSpacing = '0px';
@@ -1546,7 +1545,7 @@ function justifyMushaf(box, target) {
     let sp = (wid - nw) / (words - 1);
     const hi = Math.max(2.2, fs * 0.55);
     if (sp > hi) sp = hi;
-    if (sp < -2.4) sp = -2.4;
+    if (sp < -3.7) sp = -3.7;
     w.style.wordSpacing = sp.toFixed(2) + 'px';
   });
 }

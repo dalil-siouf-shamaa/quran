@@ -1585,17 +1585,14 @@ body.mp-full .mp-frame {
   display: flex; flex-direction: column;
 }
 body.mp-full .mp-band, body.mp-full .mp-foot { flex: 0 0 auto; }
-body.mp-full .mp-frame::before { inset: 0; border-radius: 0; border-width: 2px; }
-body.mp-full .mp-frame.ed-madinah::after, body.mp-full .mp-frame.ed-tajweed::after { inset: 2px; border-radius: 0; }
+body.mp-full .mp-frame::before { inset: 0; border-radius: 0; border-width: 0; box-shadow: none; }
+body.mp-full .mp-frame.ed-madinah::after, body.mp-full .mp-frame.ed-tajweed::after { display: none; }
 body.mp-full #mp-body {
   flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column;
-  padding: 0 !important;
-  overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain;
-  -webkit-overflow-scrolling: touch; scrollbar-width: none;
+  padding: 0 !important; overflow: hidden;
 }
-body.mp-full #mp-body::-webkit-scrollbar { display: none; height: 0; }
 body.mp-full .mp-lines {
-  flex: 1 1 auto; height: auto; min-height: 0; padding: 0 7px 2px; box-sizing: border-box;
+  flex: 1 1 auto; height: auto; min-height: 0; padding: 0; box-sizing: border-box;
   min-width: 100%; width: 100%; max-width: none;
   justify-content: space-between; row-gap: 1px; text-align: center;
 }
