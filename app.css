@@ -1434,3 +1434,19 @@ html[data-theme="light"] .hero-name {
     #E3C287 60%, #FFF3D6 72%, #C9A45E 86%, #A87F3A 100%);
 }
 .hero-name { letter-spacing: 0 !important; word-spacing: 0 !important; font-kerning: normal; font-feature-settings: normal; }
+
+/* تقليب صفحات المصحف */
+.mp-frame { touch-action: pan-y; transform-origin: 50% 50%; will-change: transform; }
+.mp-wrap.flip-in-next .mp-frame { animation: flipInNext .26s ease-out both; }
+.mp-wrap.flip-in-prev .mp-frame { animation: flipInPrev .26s ease-out both; }
+@keyframes flipInNext {
+  from { transform: translateX(-58%) rotateY(9deg); opacity: .15; }
+  to { transform: none; opacity: 1; }
+}
+@keyframes flipInPrev {
+  from { transform: translateX(58%) rotateY(-9deg); opacity: .15; }
+  to { transform: none; opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mp-wrap.flip-in-next .mp-frame, .mp-wrap.flip-in-prev .mp-frame { animation: none; }
+}
