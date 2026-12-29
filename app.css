@@ -1393,3 +1393,8 @@ html[data-theme="light"] body::before { opacity: .16; }
 .times .tcell .tv { font-size: 14px; }
 .mp-band, .mp-foot { font-size: 11px; }
 .p-pts b { font-size: 22px; line-height: 1.3; }
+
+/* الرئيسية: الهيدر من غير اسم صغير مكرر (الاسم الكبير في الهيرو) */
+html[data-section="home"] .topbar { justify-content: space-between; }
+html[data-section="home"] .topbar #title[hidden] { display: none !important; }
+html[data-section="home"] .topbar h1[hidden] + .topactions { margin-inline-start: auto; }
