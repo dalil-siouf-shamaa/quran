@@ -1573,21 +1573,36 @@ body.mp-full { background: var(--page-bg); padding-bottom: 0 !important; overflo
 body.mp-full #tabbar { display: none !important; }
 body.mp-full #topbar {
   position: fixed; top: 0; left: 0; right: 0; z-index: 60;
-  background: linear-gradient(180deg, var(--page-bg) 62%, rgba(0, 0, 0, 0));
-  border-bottom: 0; box-shadow: none;
+  background: var(--page-bg);
+  border-bottom: 1px solid rgba(160, 120, 50, .18); box-shadow: none;
+  backdrop-filter: blur(4px);
 }
 body.mp-full #app { padding: 0 !important; margin: 0 !important; max-width: none; }
 body.mp-full .mp-wrap { margin: 0; padding: 0; }
 body.mp-full .mp-frame {
   box-sizing: border-box; min-height: 100dvh; height: 100dvh; border-radius: 0; border: 0; box-shadow: none;
-  padding: 46px 2px 0; background: var(--page-bg); overflow: hidden;
+  padding: 70px 0 8px; background: var(--page-bg); overflow: hidden;
+  display: flex; flex-direction: column;
 }
+body.mp-full .mp-band, body.mp-full .mp-foot { flex: 0 0 auto; }
 body.mp-full .mp-frame::before { inset: 0; border-radius: 0; border-width: 2px; }
 body.mp-full .mp-frame.ed-madinah::after, body.mp-full .mp-frame.ed-tajweed::after { inset: 2px; border-radius: 0; }
-body.mp-full .mp-lines { height: calc(100dvh - 132px); min-height: 0; padding: 0; }
+body.mp-full #mp-body { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+body.mp-full .mp-lines { flex: 1 1 auto; height: auto; width: 100%; min-height: 0; padding: 0 0 2px; }
 body.mp-full .mp-nav, body.mp-full .mp-tip { display: none; }
 body.mp-full .mp-band { padding-top: 2px; }
-body.mp-full .mp-lines { line-height: 1.42; }
+body.mp-full .mp-lines { line-height: 1.24; }
 /* الصفحات القصيرة: السطور الفاضية متاخدش مساحة، والنص يتمدد على الصفحة */
 .mp-line.mp-blank { height: 0; line-height: 0; font-size: 0; }
 .mp-line.mp-blank { display: none !important; }
+
+/* أرقام الآيات: زخرفة أكبر وأوضح زي المصحف المطبوع */
+.mp-lines .num, .mp-body .num {
+  font-size: .56em; width: 2.15em; height: 2.15em; margin: 0 .06em;
+  border-width: 1.5px; font-weight: 800; line-height: 1; vertical-align: -0.30em;
+}
+body.mp-full .mp-band { padding: 1px 4px 2px; font-size: 10px; }
+body.mp-full .mp-foot { padding: 2px 4px 0; font-size: 10px; }
+
+/* ضغط أفقي بسيط للصفحة كلها (زي المصحف المطبوع) من غير قص أي كلمة */
+
