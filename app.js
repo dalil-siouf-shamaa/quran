@@ -1059,7 +1059,9 @@ function viewPage(pnum) {
     body += '<span class="mp-ayah" data-s="' + loc.s + '" data-a="' + loc.a + '">' + ayahInner(loc.s, loc.a - 1) + '</span> ';
   }
 
-  const frame = '<div class="mp-wrap"><div class="mp-frame ed-' + ed + '">' +
+  const flipIn = state.flipDir ? ' flip-in-' + (state.flipDir > 0 ? 'next' : 'prev') : '';
+  state.flipDir = 0;
+  const frame = '<div class="mp-wrap' + flipIn + '"><div class="mp-frame ed-' + ed + '">' +
     '<div class="mp-band"><span>الجزء ' + ar(juz) + '</span>' +
       '<span class="b-c">سورة ' + esc(surahName) + '</span>' +
       '<span>الحزب ' + ar(hizb) + '</span></div>' +
@@ -1072,7 +1074,7 @@ function viewPage(pnum) {
   const prev = pnum > 1 ? '<a href="#/page/' + (pnum - 1) + '">‹ السابقة</a>' : '<a aria-disabled="true">‹ السابقة</a>';
   const next = pnum < total ? '<a href="#/page/' + (pnum + 1) + '">التالية ›</a>' : '<a aria-disabled="true">التالية ›</a>';
   const nav = '<div class="mp-nav">' + prev + '<a href="#/mushaf">فهرس السور</a>' + next + '</div>' +
-    '<p class="mp-tip">اضغط ◎ لتغطية الآيات ومتابعتها آية آية للحفظ والمراجعة.</p>';
+    '<p class="mp-tip">اسحب الصفحة يمين أو شمال لتقليبها • ◎ لتغطية الآيات ومتابعتها للحفظ.</p>';
 
   $('#app').innerHTML = frame + nav;
 
@@ -1103,6 +1105,77 @@ function viewPage(pnum) {
   };
 
   store.set('lastRead', { s: st0.s, a: st0.a, p: pnum });
+  bindPageSwipe(pnum, total);
+}
+
+/* تقليب الصفحات بالسحب: السحب لليمين = الصفحة اللي بعدها (اتجاه المصحف الورقي) */
+function bindPageSwipe(pnum, total) {
+  const wrap = $('.mp-wrap');
+  if (!wrap) return;
+  let sx = 0, sy = 0, dx = 0, dy = 0, active = false, horiz = false, done = false;
+  const frame = () => $('.mp-frame');
+
+  const reset = (f) => {
+    if (!f) return;
+    f.style.transition = 'transform .24s ease-out, opacity .24s';
+    f.style.transform = '';
+    f.style.opacity = '';
+    setTimeout(() => { if (f) f.style.transition = ''; }, 260);
+  };
+
+  const flipTo = (target) => {
+    const f = frame();
+    const dir = target > pnum ? 1 : -1;
+    if (f) {
+      f.style.transition = 'transform .24s ease-in, opacity .24s ease-in';
+      f.style.transform = 'translateX(' + (dir > 0 ? 62 : -62) + '%) rotateY(' + (dir > 0 ? -10 : 10) + 'deg)';
+      f.style.opacity = '.15';
+    }
+    state.flipDir = dir;
+    setTimeout(() => { location.hash = '#/page/' + target; }, 210);
+  };
+
+  wrap.addEventListener('touchstart', (e) => {
+    if (e.touches.length !== 1) { active = false; return; }
+    const t = e.touches[0];
+    sx = t.clientX; sy = t.clientY; dx = 0; dy = 0;
+    active = true; horiz = false; done = false;
+  }, { passive: true });
+
+  wrap.addEventListener('touchmove', (e) => {
+    if (!active || done) return;
+    const t = e.touches[0];
+    dx = t.clientX - sx; dy = t.clientY - sy;
+    if (!horiz && Math.abs(dx) > 14 && Math.abs(dx) > Math.abs(dy) * 1.3) horiz = true;
+    if (!horiz) return;
+    if (e.cancelable) e.preventDefault();
+    const f = frame();
+    if (f) {
+      f.style.transition = 'none';
+      f.style.transform = 'translateX(' + (dx * 0.32) + 'px) rotateY(' + (dx > 0 ? -1 : 1) * Math.min(3.5, Math.abs(dx) / 45) + 'deg)';
+    }
+  }, { passive: false });
+
+  const end = () => {
+    if (!active || done) return;
+    active = false;
+    const f = frame();
+    if (!horiz) { reset(f); return; }
+    if (Math.abs(dx) < 55) { reset(f); return; }
+    done = true;
+    if (dx > 0 && pnum < total) { flipTo(pnum + 1); return; }
+    if (dx < 0 && pnum > 1) { flipTo(pnum - 1); return; }
+    reset(f);
+    flash(dx > 0 ? 'دي آخر صفحة' : 'دي أول صفحة');
+  };
+
+  wrap.addEventListener('touchend', end, { passive: true });
+  wrap.addEventListener('touchcancel', end, { passive: true });
+
+  // منع فتح الآية بعد السحب (متابعة الآية)
+  wrap.addEventListener('click', (e) => {
+    if (Math.abs(dx) > 12) { e.stopPropagation(); e.preventDefault(); dx = 0; }
+  }, true);
 }
 
 /* ============================================================
