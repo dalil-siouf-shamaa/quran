@@ -633,10 +633,12 @@ function viewHome() {
       '<span class="cb-pct">' + ar(Math.round(100 * last.a / su.ayahs.length)) + '%</span></a>';
   }
 
-  $('#app').innerHTML = hero + sky + times + goal + cont + duo +
+  $('#app').innerHTML = hero + installBarHTML() + sky + times + goal + cont + duo +
     '<p class="note" style="text-align:center;margin:16px 0"><a href="#/library">كل الأقسام في المكتبة ›</a> &nbsp;•&nbsp; <a href="#/about">عن التطبيق والمصادر</a></p>';
 
   fillDash();
+  bindInstallBar();
+  paintInstallUI();
 }
 
 async function fillDash() {
@@ -924,6 +926,92 @@ function paintRace() {
 }
 
 /* ============================================================
+   PWA — تثبيت التطبيق على الشاشة الرئيسية
+   ============================================================ */
+let deferredPrompt = null;
+const isStandalone = () => (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
+const isIOS = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+  paintInstallUI();
+});
+window.addEventListener('appinstalled', () => {
+  deferredPrompt = null;
+  store.set('installed', true);
+  paintInstallUI();
+  flash('تم تثبيت «بيان» على جهازك ✓');
+});
+
+function installStepsHTML() {
+  if (isIOS()) {
+    return '<p class="note" style="margin:6px 0 0">على الآيفون: اضغط زرار المشاركة في سفاري ثم «إضافة إلى الشاشة الرئيسية».</p>';
+  }
+  return '<p class="note" style="margin:6px 0 0">من قائمة المتصفح (⋮) اختار «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».</p>';
+}
+
+function installCardHTML() {
+  if (isStandalone()) {
+    return '<div class="trow"><span><span class="tr-t">التطبيق مثبّت</span><br><span class="tr-d">«بيان» شغّال من الشاشة الرئيسية</span></span><span class="ok-chip">مثبّت ✓</span></div>';
+  }
+  if (deferredPrompt) {
+    return '<div class="trow"><span><span class="tr-t">ثبّت التطبيق</span><br><span class="tr-d">أيقونة على شاشتك تفتح «بيان» ملء الشاشة بدون شريط المتصفح</span></span>' +
+      '<button class="btn small" id="install-btn">ثبّت</button></div>';
+  }
+  return '<div class="trow" style="align-items:flex-start"><span><span class="tr-t">ثبّت التطبيق</span><br><span class="tr-d">يفتح ملء الشاشة زي أي تطبيق على الموبايل</span></span></div>' +
+    '<div style="padding:0 14px 12px">' + installStepsHTML() + '</div>';
+}
+
+function bindInstallCard() {
+  const b = $('#install-btn');
+  if (!b) return;
+  b.onclick = async () => {
+    if (!deferredPrompt) return;
+    deferredPrompt.prompt();
+    try { await deferredPrompt.userChoice; } catch (e) {}
+    deferredPrompt = null;
+    paintInstallUI();
+  };
+}
+
+function paintInstallUI() {
+  const host = $('#install-card');
+  if (host) { host.innerHTML = installCardHTML(); bindInstallCard(); }
+  const bar = $('#install-bar');
+  if (bar) {
+    bar.hidden = !(!isStandalone() && !store.get('installBarOff', false) && (deferredPrompt || isIOS()));
+  }
+}
+
+function installBarHTML() {
+  return '<div class="ibox" id="install-bar" hidden>' +
+    '<span class="ibox-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v10"/><path d="M8 10.5L12 14.5l4-4"/><path d="M5 17.5h14"/></svg></span>' +
+    '<span class="ibox-t">ثبّت «بيان» على شاشتك الرئيسية</span>' +
+    '<button class="btn small" id="install-bar-btn">ثبّت</button>' +
+    '<button class="ibox-x" id="install-bar-x" aria-label="إخفاء">✕</button>' +
+  '</div>';
+}
+
+function bindInstallBar() {
+  const bar = $('#install-bar');
+  if (!bar) return;
+  const x = $('#install-bar-x');
+  if (x) x.onclick = () => { store.set('installBarOff', true); bar.hidden = true; };
+  const b = $('#install-bar-btn');
+  if (b) b.onclick = async () => {
+    if (deferredPrompt) {
+      deferredPrompt.prompt();
+      try { await deferredPrompt.userChoice; } catch (e) {}
+      deferredPrompt = null;
+      bar.hidden = true;
+    } else {
+      flash(isIOS() ? 'من المشاركة اختار «إضافة إلى الشاشة الرئيسية»' : 'من قائمة المتصفح اختار «تثبيت التطبيق»');
+    }
+  };
+}
+
+/* ============================================================
    SETTINGS — الإعدادات (بث، مظهر، خط، أدوات)
    ============================================================ */
 const STATIONS = [
@@ -963,6 +1051,9 @@ function viewSettings() {
         '<select id="st-reciter">' + RECITERS.map((r) => '<option value="' + r.id + '"' + (r.id === settings.reciter ? ' selected' : '') + '>' + esc(r.name) + '</option>').join('') + '</select></div>' +
     '</div>';
 
+  const appCard = '<div class="sect"><span class="sect-dash"></span><span class="sect-t">التطبيق</span><span class="sect-line"></span></div>' +
+    '<div class="card" id="install-card">' + installCardHTML() + '</div>';
+
   const tools = '<div class="sect"><span class="sect-dash"></span><span class="sect-t">أدوات</span><span class="sect-line"></span></div>' +
     '<div class="st-grid">' +
     '<a href="#/prayer"><span class="s-ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></span>المواقيت</a>' +
@@ -975,7 +1066,7 @@ function viewSettings() {
     '<a href="#/settings" id="tour-tool"><span class="s-ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.3 2.4c-.6.2-.9.7-.9 1.3v.4"/><circle cx="12" cy="16.6" r=".9"/></svg></span><span class="s-l">جولة تعريفية<span class="soon">قريبًا</span></span></a>' +
     '</div>';
 
-  $('#app').innerHTML = rc + look + tools +
+  $('#app').innerHTML = rc + look + appCard + tools +
     '<p class="note" style="text-align:center;margin:16px 0">«بيان» مجاني بالكامل، وكل حاجة محفوظة على جهازك.</p>';
 
   $$('.rc-list label').forEach((lb) => lb.addEventListener('click', () => {
@@ -1003,6 +1094,7 @@ function viewSettings() {
   $('#fs-up').onclick = () => { settings.font = Math.min(46, settings.font + 2); saveSettings(); viewSettings(); };
   $('#fs-down').onclick = () => { settings.font = Math.max(20, settings.font - 2); saveSettings(); viewSettings(); };
   $('#st-reciter').onchange = (e) => { settings.reciter = e.target.value; saveSettings(); flash('القارئ: ' + reciterName(settings.reciter)); };
+  bindInstallCard();
   const al = $('#alarm-tool');
   if (al) al.onclick = (e) => { e.preventDefault(); flash('المنبه لسه مش جاهز — مستنيين رد هاشم عليه'); };
   const tt = $('#tour-tool');
