@@ -380,7 +380,9 @@ function setChrome(route, title, showBack, actionsHTML) {
   document.documentElement.dataset.section = route;
   const bar = $('#topbar');
   bar.hidden = false;
-  $('#title').textContent = title || TITLES[route] || 'القرآن الكريم';
+  const ttl = route === 'home' ? '' : (title || TITLES[route] || 'القرآن الكريم');
+  $('#title').textContent = ttl;
+  $('#title').hidden = !ttl;
   $('#back').hidden = !showBack;
   $('#topactions').innerHTML = (actionsHTML || '') + '<button class="icon-btn theme-btn" id="theme-toggle" aria-label="الثيم">☾</button>';
   const tb = $('#theme-toggle');
