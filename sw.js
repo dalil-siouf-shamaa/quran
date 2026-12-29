@@ -1,4 +1,4 @@
-const CACHE = 'quran-v35';
+const CACHE = 'quran-v36';
 const ASSETS = [
   './',
   './index.html',
@@ -10,6 +10,7 @@ const ASSETS = [
   './countries.json',
   './hadith.json',
   './stories.json',
+  './videos.json',
   './amiri-quran.woff2',
   './uthmanic-hafs.woff2',
   './manifest.webmanifest',
