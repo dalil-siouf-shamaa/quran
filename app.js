@@ -835,7 +835,7 @@ function viewWorship() {
   setChrome('worship', 'العبادات', false, '');
   const pts = totalPoints();
   const g = gardenOf(pts);
-  const name = store.get('pname', '') || 'صاحب البستان';
+  const name = store.get('pname', '') || 'أنس';
   const segs = '<div class="segs" id="wr-segs">' +
     '<button data-t="garden" class="' + (wrTab === 'garden' ? 'on' : '') + '">بستاني</button>' +
     '<button data-t="race" class="' + (wrTab === 'race' ? 'on' : '') + '">المتنافسون</button></div>';
