@@ -1567,3 +1567,24 @@ html[data-theme="dark"] .mp-lines.hid .mp-ayah.on .num { color: var(--gold); }
 html[data-theme="dark"] .mp-frame.ed-madinah .mp-band::before,
 html[data-theme="dark"] .mp-frame.ed-madinah .mp-band::after { color: rgba(217, 178, 106, .8); }
 .mp-line .mp-lw { display: inline-block; }
+
+/* ===== ملء الشاشة: ورقة مصحف مالية الشاشة ===== */
+body.mp-full { background: var(--page-bg); padding-bottom: 0 !important; overflow: hidden; }
+body.mp-full #tabbar { display: none !important; }
+body.mp-full #topbar {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 60;
+  background: linear-gradient(180deg, var(--page-bg) 62%, rgba(0, 0, 0, 0));
+  border-bottom: 0; box-shadow: none;
+}
+body.mp-full #app { padding: 0 !important; margin: 0 !important; max-width: none; }
+body.mp-full .mp-wrap { margin: 0; padding: 0; }
+body.mp-full .mp-frame {
+  box-sizing: border-box; min-height: 100dvh; height: 100dvh; border-radius: 0; border: 0; box-shadow: none;
+  padding: 46px 2px 0; background: var(--page-bg); overflow: hidden;
+}
+body.mp-full .mp-frame::before { inset: 0; border-radius: 0; border-width: 2px; }
+body.mp-full .mp-frame.ed-madinah::after, body.mp-full .mp-frame.ed-tajweed::after { inset: 2px; border-radius: 0; }
+body.mp-full .mp-lines { height: calc(100dvh - 132px); min-height: 0; padding: 0; }
+body.mp-full .mp-nav, body.mp-full .mp-tip { display: none; }
+body.mp-full .mp-band { padding-top: 2px; }
+body.mp-full .mp-lines { line-height: 1.42; }
