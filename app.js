@@ -61,7 +61,7 @@ const store = {
 };
 
 const settings = Object.assign(
-  { font: 27, pfs: 26, reciter: RECITERS[0].id, loc: null, method: null, tajweed: true, tarteel: false, mushaf: null, station: 'tarateel', adhan: 'a1', adhanOn: {} },
+  { font: 27, pfs: 32, reciter: RECITERS[0].id, loc: null, method: null, tajweed: true, tarteel: false, mushaf: null, station: 'tarateel', adhan: 'a1', adhanOn: {} },
   store.get('settings', {})
 );
 const saveSettings = () => store.set('settings', settings);
@@ -1498,7 +1498,7 @@ function mpNaturalWidth(box, vw) {
     const r = w.getBoundingClientRect().width;
     if (r > W) W = r;
   });
-  return W;
+  return Math.max(W, box.scrollWidth);   // أي عنصر بيعدي حدود الورقة كمان
 }
 /* أكبر حجم خط ممكن لكل صفحة على حدة: أوسع سطر يملأ عرض الشاشة بالظبط، من غير أي سحب أفقي */
 function fitMushaf() {
@@ -1508,7 +1508,8 @@ function fitMushaf() {
   const H = box.clientHeight || 600;
   const n = box.querySelectorAll('.mp-line').length || 15;
   const LH = 1.24;
-  const cap = Math.min(34, Math.max(18, settings.pfs || 26));
+  const cap = Math.min(40, Math.max(16, settings.pfs || 32));
+  const BOOST = 1.13;                 // تكبير إضافي فوق مقاس العرض: ١٣٪
   const hFit = Math.floor(H / (n * LH));      // سقف رأسي: ١٥ سطر لازم يسكنوا في الورقة
   let hi = Math.min(cap, hFit), lo = 10;
   box.style.width = vw + 'px';
@@ -1521,21 +1522,32 @@ function fitMushaf() {
       wraps.some((w) => w.getBoundingClientRect().width > vw + 0.5);
     if (over) hi = mid; else lo = mid;
   }
-  let fs = lo;
-  for (let k = 0; k < 5; k++) {          // أمان: مفيش أي كلمة تعدي حرف الشاشة
+  let fs = Math.min(lo * BOOST, Math.min(cap, hFit));
+  /* سقف السحبة الأفقية: الصفحة متبقاش أعرض من ١.٢٨× الشاشة */
+  const MAXW = Math.round(vw * 1.28);
+  let nat = 0;
+  for (let k = 0; k < 4; k++) {
     box.style.setProperty('--mp-fs', fs.toFixed(2) + 'px');
-    justifyMushaf(box, vw);
-    if (!wraps.some((w) => w.getBoundingClientRect().width > vw + 0.5)) break;
-    fs = fs * 0.985;
+    nat = mpNaturalWidth(box, vw);
+    if (nat <= MAXW) break;
+    fs = fs * (MAXW / nat) * 0.995;
   }
-  box.style.width = vw + 'px';
-  justifyMushaf(box, vw);
+  box.style.setProperty('--mp-fs', fs.toFixed(2) + 'px');
+  nat = mpNaturalWidth(box, vw);
+  let pageW = Math.max(vw, Math.min(Math.ceil(nat) + 2, Math.round(vw * 1.5)));
+  box.style.width = pageW + 'px';
+  justifyMushaf(box, pageW);
+  for (let k = 0; k < 3 && box.scrollWidth > pageW + 1; k++) {   // الورقة لازم تتحمل محتواها بالكامل
+    pageW = Math.min(Math.ceil(box.scrollWidth) + 2, Math.round(vw * 1.6));
+    box.style.width = pageW + 'px';
+    justifyMushaf(box, pageW);
+  }
   body.scrollLeft = 0;
   state.mpFs = fs;
-  state.mpW = vw;
+  state.mpW = pageW;
 }
 function justifyMushaf(box, target) {
-  const wid = (target || box.clientWidth) - 1;
+  const wid = (target || box.clientWidth) - 2;
   const fs = parseFloat(getComputedStyle(box).fontSize) || 20;
   [...box.querySelectorAll('.mp-line .mp-lw')].forEach((w) => {
     w.style.wordSpacing = '0px';
@@ -1610,10 +1622,10 @@ function viewPage(pnum) {
   document.body.classList.add('mp-full');
   $('#app').innerHTML = frame + nav;
 
-  const applyFs = () => { document.documentElement.style.setProperty('--mp-fs', (settings.pfs || 26) + 'px'); if (md) fitMushaf(); };
+  const applyFs = () => { document.documentElement.style.setProperty('--mp-fs', (settings.pfs || 32) + 'px'); if (md) fitMushaf(); };
   applyFs();
-  $('#mp-up').onclick = () => { settings.pfs = Math.min(32, (settings.pfs || 26) + 2); saveSettings(); applyFs(); flash('حجم الخط: ' + ar(settings.pfs)); };
-  $('#mp-down').onclick = () => { settings.pfs = Math.max(18, (settings.pfs || 26) - 2); saveSettings(); applyFs(); flash('حجم الخط: ' + ar(settings.pfs)); };
+  $('#mp-up').onclick = () => { settings.pfs = Math.min(40, (settings.pfs || 32) + 2); saveSettings(); applyFs(); flash('حجم الخط: ' + ar(settings.pfs)); };
+  $('#mp-down').onclick = () => { settings.pfs = Math.max(16, (settings.pfs || 32) - 2); saveSettings(); applyFs(); flash('حجم الخط: ' + ar(settings.pfs)); };
   $('#mp-prev').onclick = () => { if (pnum > 1) location.hash = '#/page/' + (pnum - 1); else flash('دي أول صفحة'); };
   $('#mp-next').onclick = () => { if (pnum < total) location.hash = '#/page/' + (pnum + 1); else flash('دي آخر صفحة'); };
 
