@@ -61,7 +61,7 @@ const store = {
 };
 
 const settings = Object.assign(
-  { font: 27, pfs: 23, reciter: RECITERS[0].id, loc: null, method: null, tajweed: true, tarteel: false, mushaf: null, station: 'tarateel' },
+  { font: 27, pfs: 23, reciter: RECITERS[0].id, loc: null, method: null, tajweed: true, tarteel: false, mushaf: null, station: 'tarateel', adhan: 'a1', adhanOn: {} },
   store.get('settings', {})
 );
 const saveSettings = () => store.set('settings', settings);
@@ -246,6 +246,8 @@ async function boot() {
     saveSettings();
     router();
     if (settings.tajweed) loadTajweed();
+    setInterval(adhanTick, 25000);
+    setTimeout(adhanTick, 4000);
   } catch (e) {
     $('#app').innerHTML = '<div class="card"><h3>تعذر تحميل بيانات التطبيق</h3><p class="muted">اتأكد من الاتصال بالإنترنت وجرب تحديث الصفحة.</p></div>';
   }
@@ -1107,6 +1109,90 @@ const STATIONS = [
 ];
 let stAudio = null;
 
+/* ---------- adhan ---------- */
+const ADHAN_VOICES = [
+  { id: 'a1', name: 'أذان ١', file: 'https://www.islamcan.com/audio/adhan/azan1.mp3' },
+  { id: 'a2', name: 'أذان ٢', file: 'https://www.islamcan.com/audio/adhan/azan3.mp3' },
+  { id: 'a3', name: 'أذان ٣', file: 'https://www.islamcan.com/audio/adhan/azan7.mp3' },
+];
+const PRAYER_KEYS = [
+  { k: 'fajr', n: 'الفجر' }, { k: 'dhuhr', n: 'الظهر' }, { k: 'asr', n: 'العصر' },
+  { k: 'maghrib', n: 'المغرب' }, { k: 'isha', n: 'العشاء' },
+];
+let adhanAudio = null;
+let adhanVoiceId = null;
+function adhanVoice() {
+  return ADHAN_VOICES.find((v) => v.id === settings.adhan) || ADHAN_VOICES[0];
+}
+function adhanPlaying() {
+  return !!(adhanAudio && !adhanAudio.paused);
+}
+function stopAdhan() {
+  if (adhanAudio) { adhanAudio.pause(); adhanAudio.currentTime = 0; }
+  const b = $('#adhan-test');
+  if (b) { b.textContent = 'اسمع'; b.classList.remove('on'); }
+}
+function playAdhan(voice) {
+  const v = voice || adhanVoice();
+  if (adhanPlaying() && adhanVoiceId === v.id) { stopAdhan(); return; }
+  stopAdhan();
+  if (typeof radioPlaying !== 'undefined' && radioPlaying && typeof stopRadio === 'function') stopRadio();
+  if (typeof player !== 'undefined' && player && player.audio) { try { player.audio.pause(); } catch (e) {} }
+  if (!adhanAudio) adhanAudio = new Audio();
+  adhanVoiceId = v.id;
+  adhanAudio.src = v.file;
+  adhanAudio.play().then(() => {
+    const b = $('#adhan-test');
+    if (b) { b.textContent = 'إيقاف'; b.classList.add('on'); }
+  }).catch(() => {
+    flash('الصوت مش راضي يشتغل — جرّب تاني');
+    const b = $('#adhan-test');
+    if (b) { b.textContent = 'اسمع'; b.classList.remove('on'); }
+  });
+  adhanAudio.onended = () => { const b = $('#adhan-test'); if (b) { b.textContent = 'اسمع'; b.classList.remove('on'); } };
+}
+function adhanOn(key) {
+  return !!(settings.adhanOn && settings.adhanOn[key]);
+}
+function setAdhanOn(key, on) {
+  if (!settings.adhanOn) settings.adhanOn = {};
+  settings.adhanOn[key] = !!on;
+  saveSettings();
+}
+let adhanBusy = false;
+async function adhanTick() {
+  if (document.hidden || adhanBusy) return;
+  const any = PRAYER_KEYS.some((p) => adhanOn(p.k));
+  if (!any) return;
+  const loc = settings.loc;
+  if (!loc || !loc.lat) return;
+  adhanBusy = true;
+  try {
+    const t = await getTimings(Object.assign({}, loc, { method: settings.method || loc.method || 5 }));
+    const now = nowMinutes(t.tz);
+    const fired = store.get('adhanFired', {});
+    const day = todayKey();
+    if (!fired[day]) fired[day] = {};
+    let changed = false;
+    for (const p of PRAYER_KEYS) {
+      if (!adhanOn(p.k)) continue;
+      const at = toMin(t.times[p.k]);
+      if (now >= at && now < at + 2 && !fired[day][p.k]) {
+        fired[day][p.k] = true;
+        changed = true;
+        playAdhan();
+        flash('حان الآن وقت صلاة ' + p.n);
+        break;
+      }
+    }
+    if (changed) store.set('adhanFired', fired);
+  } catch (e) {
+    /* offline or API hiccup: stay quiet */
+  } finally {
+    adhanBusy = false;
+  }
+}
+
 function viewSettings() {
   setChrome('settings', 'الإعدادات', false, '');
   const cur = STATIONS.find((x) => x.id === settings.station) || STATIONS[1];
@@ -1137,6 +1223,18 @@ function viewSettings() {
         '<select id="st-reciter">' + RECITERS.map((r) => '<option value="' + r.id + '"' + (r.id === settings.reciter ? ' selected' : '') + '>' + esc(r.name) + '</option>').join('') + '</select></div>' +
     '</div>';
 
+  const adh = '<div class="sect"><span class="sect-dash"></span><span class="sect-t">الأذان</span><span class="sect-line"></span></div>' +
+    '<div class="card" id="adhan-card">' +
+      '<div class="trow"><span><span class="tr-t">صوت الأذان</span><br><span class="tr-d">بيتحمّل أول مرة، وبعدها بيتخزن على جهازك</span></span>' +
+        '<select id="st-adhan">' + ADHAN_VOICES.map((v) => '<option value="' + v.id + '"' + (v.id === adhanVoice().id ? ' selected' : '') + '>' + esc(v.name) + '</option>').join('') + '</select></div>' +
+      '<div class="trow"><span><span class="tr-t">تجربة الصوت</span><br><span class="tr-d">اسمع الأذان قبل ما تختاره</span></span>' +
+        '<button class="btn ghost small" id="adhan-test">اسمع</button></div>' +
+      PRAYER_KEYS.map((p) => '<div class="trow"><span><span class="tr-t">أذان ' + p.n + '</span><br><span class="tr-d">' +
+        (adhanOn(p.k) ? 'بيشتغل مع دخول الوقت والتطبيق مفتوح' : 'متوقف') + '</span></span>' +
+        '<button class="switch' + (adhanOn(p.k) ? ' on' : '') + '" data-adhan="' + p.k + '" aria-label="أذان ' + p.n + '"><i></i></button></div>').join('') +
+      '<p class="note" style="margin:10px 0 2px">الأذان بيشتغل والتطبيق مفتوح. الويب مش بيسمح للصوت يشتغل والتطبيق مقفول — لو قفلت الشاشة الصوت بيقف.</p>' +
+    '</div>';
+
   const appCard = '<div class="sect"><span class="sect-dash"></span><span class="sect-t">التطبيق</span><span class="sect-line"></span></div>' +
     '<div class="card" id="install-card">' + installCardHTML() + '</div>';
 
@@ -1152,7 +1250,7 @@ function viewSettings() {
     '<a href="#/settings" id="tour-tool"><span class="s-ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.3 2.4c-.6.2-.9.7-.9 1.3v.4"/><circle cx="12" cy="16.6" r=".9"/></svg></span><span class="s-l">جولة تعريفية<span class="soon">قريبًا</span></span></a>' +
     '</div>';
 
-  $('#app').innerHTML = rc + look + appCard + tools +
+  $('#app').innerHTML = rc + look + adh + appCard + tools +
     '<p class="note" style="text-align:center;margin:16px 0">«بيان» مجاني بالكامل، وكل حاجة محفوظة على جهازك.</p>';
 
   $$('.rc-list label').forEach((lb) => lb.addEventListener('click', () => {
@@ -1180,6 +1278,23 @@ function viewSettings() {
   $('#fs-up').onclick = () => { settings.font = Math.min(46, settings.font + 2); saveSettings(); viewSettings(); };
   $('#fs-down').onclick = () => { settings.font = Math.max(20, settings.font - 2); saveSettings(); viewSettings(); };
   $('#st-reciter').onchange = (e) => { settings.reciter = e.target.value; saveSettings(); flash('القارئ: ' + reciterName(settings.reciter)); };
+  const sa = $('#st-adhan');
+  if (sa) sa.onchange = (e) => {
+    stopAdhan();
+    settings.adhan = e.target.value;
+    saveSettings();
+    viewSettings();
+  };
+  const at = $('#adhan-test');
+  if (at) at.onclick = () => playAdhan();
+  $$('[data-adhan]').forEach((b) => b.onclick = () => {
+    const k = b.dataset.adhan;
+    setAdhanOn(k, !adhanOn(k));
+    b.classList.toggle('on', adhanOn(k));
+    const d = b.parentElement && b.parentElement.querySelector('.tr-d');
+    if (d) d.textContent = adhanOn(k) ? 'بيشتغل مع دخول الوقت والتطبيق مفتوح' : 'متوقف';
+    if (adhanOn(k) && !settings.loc) flash('اختار مدينتك الأول من قسم الصلاة');
+  });
   bindInstallCard();
   const al = $('#alarm-tool');
   if (al) al.onclick = (e) => { e.preventDefault(); flash('المنبه لسه مش جاهز — مستنيين رد هاشم عليه'); };
