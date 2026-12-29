@@ -1523,25 +1523,25 @@ function fitMushaf() {
     if (over) hi = mid; else lo = mid;
   }
   let fs = Math.min(lo * BOOST, Math.min(cap, hFit));
-  /* سقف السحبة الأفقية: الصفحة متبقاش أعرض من ١.٢٨× الشاشة */
-  const MAXW = Math.round(vw * 1.28);
-  let nat = 0;
-  for (let k = 0; k < 4; k++) {
+  /* عرض الورقة: من عرض الشاشة لحد ١.٣× بالكتير (سحبة أفقية بسيطة للصفحة اللي محتاجة) */
+  const MAXW = Math.round(vw * 1.30);
+  for (let k = 0; k < 6; k++) {
     box.style.setProperty('--mp-fs', fs.toFixed(2) + 'px');
-    nat = mpNaturalWidth(box, vw);
-    if (nat <= MAXW) break;
-    fs = fs * (MAXW / nat) * 0.995;
+    box.style.width = MAXW + 'px';
+    justifyMushaf(box, MAXW);
+    const need = box.scrollWidth;
+    if (need <= MAXW + 1) break;
+    fs = fs * (MAXW / need) * 0.995;
   }
   box.style.setProperty('--mp-fs', fs.toFixed(2) + 'px');
-  nat = mpNaturalWidth(box, vw);
-  let pageW = Math.max(vw, Math.min(Math.ceil(nat) + 2, Math.round(vw * 1.5)));
+  box.style.width = MAXW + 'px';
+  justifyMushaf(box, MAXW);
+  const need = mpNaturalWidth(box, MAXW);        // أوسع سطر طبيعي
+  const pageW = Math.max(vw, Math.min(Math.ceil(need) + 2, MAXW));
   box.style.width = pageW + 'px';
   justifyMushaf(box, pageW);
-  for (let k = 0; k < 3 && box.scrollWidth > pageW + 1; k++) {   // الورقة لازم تتحمل محتواها بالكامل
-    pageW = Math.min(Math.ceil(box.scrollWidth) + 2, Math.round(vw * 1.6));
-    box.style.width = pageW + 'px';
-    justifyMushaf(box, pageW);
-  }
+  state.mpFs = fs;
+  state.mpW = pageW;
   body.scrollLeft = 0;
   state.mpFs = fs;
   state.mpW = pageW;
