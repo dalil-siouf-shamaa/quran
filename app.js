@@ -47,6 +47,7 @@ const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const ar = (n) => String(n).replace(/[0-9]/g, (d) => '٠١٢٣٤٥٦٧٨٩'[+d]);
+const arN = (n) => ar(String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ','));
 const pad = (n) => (n < 10 ? '0' + n : '' + n);
 const todayKey = () => { const d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
 
@@ -579,7 +580,7 @@ function viewHome() {
       '</g>' +
     '</svg>' +
     '<div class="hero-glow" aria-hidden="true"></div>' +
-    '<div class="hero-name">بِيَان</div>' +
+    '<div class="hero-name">بيان</div>' +
     '<div class="hero-tag">بِلِسَانٍ عَرَبِيٍّ مُبِينٍ</div>' +
     '<div class="hero-rule"><span></span><i>❖</i><span></span></div>' +
     '<div class="hero-meta"><span class="hero-salam">السلام عليكم</span><span class="hero-dot">•</span><span>' + hijri + '</span></div>' +
@@ -839,7 +840,7 @@ function viewWorship() {
 
   const prof = '<div class="card prof"><span class="p-av">' + IC_LEAF + '</span>' +
     '<span><span class="p-n">' + esc(name) + '</span><br><span class="p-s">بستانك بيكبر بنقاط المسبحة والأذكار</span></span>' +
-    '<span class="p-pts"><b>' + ar(pts) + '</b><span>إجمالي النقاط</span></span></div>';
+    '<span class="p-pts"><b>' + arN(pts) + '</b><span>إجمالي النقاط</span></span></div>';
 
   let plants = '';
   const shown = Math.min(60, g.trees + g.roses);
@@ -847,7 +848,7 @@ function viewWorship() {
   for (let i = 0; i < shown - Math.min(g.trees, shown); i++) plants += plantSVG('r');
 
   const garden = '<section class="card garden">' +
-    '<div class="garden-h"><span class="g-name">بستان الجنة</span><span class="g-s small">' + ar(pts) + ' نقطة</span></div>' +
+    '<div class="garden-h"><span class="g-name">بستان الجنة</span><span class="g-s small">' + arN(pts) + ' نقطة</span></div>' +
     '<div class="garden-plot">' + (plants || '<span class="g-empty">لسه البستان فاضي<br>ابدأ تسبيحة أو ذكر، وكل ١٠٠ نقطة = وردة</span>') + '</div>' +
     '<div class="garden-stats">' +
       '<div><b>' + ar(g.roses) + '</b><span>وردة</span></div>' +
@@ -903,7 +904,7 @@ function paintRace() {
     const r = top[idx];
     podium += '<div class="pod' + (idx === 0 ? ' first' : '') + '">' +
       '<div class="p-av2">' + (r ? ar(idx + 1) : '—') + '</div>' +
-      '<div class="p-bar" style="height:' + heights[i] + 'px">' + (r ? ar(r.p) : '') + '</div>' +
+      '<div class="p-bar" style="height:' + heights[i] + 'px">' + (r ? arN(r.p) : '') + '</div>' +
       '<div class="p-nm">' + (r ? esc(r.label) : '—') + '</div></div>';
   });
 
@@ -912,7 +913,7 @@ function paintRace() {
     '<div class="podium">' + podium + '</div>' +
     '<div class="card surf-pad" style="margin-top:10px">' +
       (rows.length ? rows.map((r, i) =>
-        '<div class="rank"><span class="r-i">' + ar(i + 1) + '</span><span class="r-b">' + esc(r.label) + '</span><span class="r-p">' + ar(r.p) + ' نقطة</span></div>'
+        '<div class="rank"><span class="r-i">' + ar(i + 1) + '</span><span class="r-b">' + esc(r.label) + '</span><span class="r-p">' + arN(r.p) + ' نقطة</span></div>'
       ).join('') : '<div class="note" style="text-align:center;padding:14px">لسه مفيش نقاط في الفترة دي.<br>ابدأ بتسبيح أو أذكار وهتلاقي أيامك هنا.</div>') +
     '</div>' +
     '<p class="note" style="text-align:center;margin-top:12px">«المتنافسون» هنا ترتيب أيامك انت — التطبيق بيشتغل على جهازك من غير حسابات، فمفيش ترتيب بين ناس تانية.</p>';
