@@ -60,16 +60,16 @@ const store = {
 };
 
 const settings = Object.assign(
-  { font: 27, reciter: RECITERS[0].id, loc: null, method: null, tajweed: true, tarteel: false, mushaf: null },
+  { font: 27, pfs: 23, reciter: RECITERS[0].id, loc: null, method: null, tajweed: true, tarteel: false, mushaf: null, station: 'tarateel' },
   store.get('settings', {})
 );
 const saveSettings = () => store.set('settings', settings);
 
 /* ---------- mushaf editions (all three render the same Uthmani text) ---------- */
 const MUSHAF_EDITIONS = [
-  { id: 'madinah', name: 'مصحف المدينة', short: 'المدينة', desc: 'النص العثماني كامل التشكيل بخط مصحف المدينة، نص متصل زي الصفحة' },
-  { id: 'tajweed', name: 'التجويد الملوّن', short: 'التجويد', desc: 'نفس النص العثماني بألوان أحكام التجويد، ومعاه مفتاح للألوان' },
-  { id: 'simple', name: 'مصحف بسيط', short: 'بسيط', desc: 'كل آية في بطاقة لوحدها بدون ألوان، أسهل للمتابعة والحفظ' },
+  { id: 'madinah', name: 'مصحف المدينة', short: 'المدينة', desc: 'صفحة مصحف حقيقية بإطار ذهبي، سور متصلة وأرقام آيات مزخرفة' },
+  { id: 'tajweed', name: 'التجويد الملوّن', short: 'التجويد', desc: 'نفس الصفحة بألوان أحكام التجويد، ومعاها مفتاح للألوان' },
+  { id: 'simple', name: 'قراءة مبسّطة', short: 'مبسّطة', desc: 'السورة كاملة في شاشة واحدة ببطاقات، أسهل للمتابعة والحفظ' },
 ];
 function mushafEdition() {
   return MUSHAF_EDITIONS.some((e) => e.id === settings.mushaf) ? settings.mushaf : (settings.tajweed ? 'tajweed' : 'madinah');
@@ -81,7 +81,8 @@ function setMushafEdition(id) {
   if (settings.tajweed) loadTajweed();
 }
 
-const state = { quran: null, adhkar: null, countries: null, normAyahs: null };
+const PAGES_META = {"p":[[1,1],[2,1],[2,6],[2,17],[2,25],[2,30],[2,38],[2,49],[2,58],[2,62],[2,70],[2,77],[2,84],[2,89],[2,94],[2,102],[2,106],[2,113],[2,120],[2,127],[2,135],[2,142],[2,146],[2,154],[2,164],[2,170],[2,177],[2,182],[2,187],[2,191],[2,197],[2,203],[2,211],[2,216],[2,220],[2,225],[2,231],[2,234],[2,238],[2,246],[2,249],[2,253],[2,257],[2,260],[2,265],[2,270],[2,275],[2,282],[2,283],[3,1],[3,10],[3,16],[3,23],[3,30],[3,38],[3,46],[3,53],[3,62],[3,71],[3,78],[3,84],[3,92],[3,101],[3,109],[3,116],[3,122],[3,133],[3,141],[3,149],[3,154],[3,158],[3,166],[3,174],[3,181],[3,187],[3,195],[4,1],[4,7],[4,12],[4,15],[4,20],[4,24],[4,27],[4,34],[4,38],[4,45],[4,52],[4,60],[4,66],[4,75],[4,80],[4,87],[4,92],[4,95],[4,102],[4,106],[4,114],[4,122],[4,128],[4,135],[4,141],[4,148],[4,155],[4,163],[4,171],[4,176],[5,3],[5,6],[5,10],[5,14],[5,18],[5,24],[5,32],[5,37],[5,42],[5,46],[5,51],[5,58],[5,65],[5,71],[5,77],[5,83],[5,90],[5,96],[5,104],[5,109],[5,114],[6,1],[6,9],[6,19],[6,28],[6,36],[6,45],[6,53],[6,60],[6,69],[6,74],[6,82],[6,91],[6,95],[6,102],[6,111],[6,119],[6,125],[6,132],[6,138],[6,143],[6,147],[6,152],[6,158],[7,1],[7,12],[7,23],[7,31],[7,38],[7,44],[7,52],[7,58],[7,68],[7,74],[7,82],[7,88],[7,96],[7,105],[7,121],[7,131],[7,138],[7,144],[7,150],[7,156],[7,160],[7,164],[7,171],[7,179],[7,188],[7,196],[8,1],[8,9],[8,17],[8,26],[8,34],[8,41],[8,46],[8,53],[8,62],[8,70],[9,1],[9,7],[9,14],[9,21],[9,27],[9,32],[9,37],[9,41],[9,48],[9,55],[9,62],[9,69],[9,73],[9,80],[9,87],[9,94],[9,100],[9,107],[9,112],[9,118],[9,123],[10,1],[10,7],[10,15],[10,21],[10,26],[10,34],[10,43],[10,54],[10,62],[10,71],[10,79],[10,89],[10,98],[10,107],[11,6],[11,13],[11,20],[11,29],[11,38],[11,46],[11,54],[11,63],[11,72],[11,82],[11,89],[11,98],[11,109],[11,118],[12,5],[12,15],[12,23],[12,31],[12,38],[12,44],[12,53],[12,64],[12,70],[12,79],[12,87],[12,96],[12,104],[13,1],[13,6],[13,14],[13,19],[13,29],[13,35],[13,43],[14,6],[14,11],[14,19],[14,25],[14,34],[14,43],[15,1],[15,16],[15,32],[15,52],[15,71],[15,91],[16,7],[16,15],[16,27],[16,35],[16,43],[16,55],[16,65],[16,73],[16,80],[16,88],[16,94],[16,103],[16,111],[16,119],[17,1],[17,8],[17,18],[17,28],[17,39],[17,50],[17,59],[17,67],[17,76],[17,87],[17,97],[17,105],[18,5],[18,16],[18,21],[18,28],[18,35],[18,46],[18,54],[18,62],[18,75],[18,84],[18,98],[19,1],[19,12],[19,26],[19,39],[19,52],[19,65],[19,77],[19,96],[20,13],[20,38],[20,52],[20,65],[20,77],[20,88],[20,99],[20,114],[20,126],[21,1],[21,11],[21,25],[21,36],[21,45],[21,58],[21,73],[21,82],[21,91],[21,102],[22,1],[22,6],[22,16],[22,24],[22,31],[22,39],[22,47],[22,56],[22,65],[22,73],[23,1],[23,18],[23,28],[23,43],[23,60],[23,75],[23,90],[23,105],[24,1],[24,11],[24,21],[24,28],[24,32],[24,37],[24,44],[24,54],[24,59],[24,62],[25,3],[25,12],[25,21],[25,33],[25,44],[25,56],[25,68],[26,1],[26,20],[26,40],[26,61],[26,84],[26,112],[26,137],[26,160],[26,184],[26,207],[27,1],[27,14],[27,23],[27,36],[27,45],[27,56],[27,64],[27,77],[27,89],[28,6],[28,14],[28,22],[28,29],[28,36],[28,44],[28,51],[28,60],[28,71],[28,78],[28,85],[29,7],[29,15],[29,24],[29,31],[29,39],[29,46],[29,53],[29,64],[30,6],[30,16],[30,25],[30,33],[30,42],[30,51],[31,1],[31,12],[31,20],[31,29],[32,1],[32,12],[32,21],[33,1],[33,7],[33,16],[33,23],[33,31],[33,36],[33,44],[33,51],[33,55],[33,63],[34,1],[34,8],[34,15],[34,23],[34,32],[34,40],[34,49],[35,4],[35,12],[35,19],[35,31],[35,39],[35,45],[36,13],[36,28],[36,41],[36,55],[36,71],[37,1],[37,25],[37,52],[37,77],[37,103],[37,127],[37,154],[38,1],[38,17],[38,27],[38,43],[38,62],[38,84],[39,6],[39,11],[39,22],[39,32],[39,41],[39,48],[39,57],[39,68],[39,75],[40,8],[40,17],[40,26],[40,34],[40,41],[40,50],[40,59],[40,67],[40,78],[41,1],[41,12],[41,21],[41,30],[41,39],[41,47],[42,1],[42,11],[42,16],[42,23],[42,32],[42,45],[42,52],[43,11],[43,23],[43,34],[43,48],[43,61],[43,74],[44,1],[44,19],[44,40],[45,1],[45,14],[45,23],[45,33],[46,6],[46,15],[46,21],[46,29],[47,1],[47,12],[47,20],[47,30],[48,1],[48,10],[48,16],[48,24],[48,29],[49,5],[49,12],[50,1],[50,16],[50,36],[51,7],[51,31],[51,52],[52,15],[52,32],[53,1],[53,27],[53,45],[54,7],[54,28],[54,50],[55,17],[55,41],[55,68],[56,17],[56,51],[56,77],[57,4],[57,12],[57,19],[57,25],[58,1],[58,7],[58,12],[58,22],[59,4],[59,10],[59,17],[60,1],[60,6],[60,12],[61,6],[62,1],[62,9],[63,5],[64,1],[64,10],[65,1],[65,6],[66,1],[66,8],[67,1],[67,13],[67,27],[68,16],[68,43],[69,9],[69,35],[70,11],[70,40],[71,11],[72,1],[72,14],[73,1],[73,20],[74,18],[74,48],[75,20],[76,6],[76,26],[77,20],[78,1],[78,31],[79,16],[80,1],[81,1],[82,1],[83,7],[83,35],[85,1],[86,1],[87,16],[89,1],[89,24],[91,1],[92,15],[95,1],[97,1],[98,8],[100,10],[103,1],[106,1],[109,1],[112,1]],"j":[[1,1],[2,142],[2,253],[3,93],[4,24],[4,148],[5,82],[6,111],[7,88],[8,41],[9,93],[11,6],[12,53],[15,1],[17,1],[18,75],[21,1],[23,1],[25,21],[27,56],[29,46],[33,31],[36,28],[39,32],[41,47],[46,1],[51,31],[58,1],[67,1],[78,1]],"h":[[1,1],[2,26],[2,44],[2,60],[2,75],[2,92],[2,106],[2,124],[2,142],[2,158],[2,177],[2,189],[2,203],[2,219],[2,233],[2,243],[2,253],[2,263],[2,272],[2,283],[3,15],[3,33],[3,52],[3,75],[3,93],[3,113],[3,133],[3,153],[3,171],[3,186],[4,1],[4,12],[4,24],[4,36],[4,58],[4,74],[4,88],[4,100],[4,114],[4,135],[4,148],[4,163],[5,1],[5,12],[5,27],[5,41],[5,51],[5,67],[5,82],[5,97],[5,109],[6,13],[6,36],[6,59],[6,74],[6,95],[6,111],[6,127],[6,141],[6,151],[7,1],[7,31],[7,47],[7,65],[7,88],[7,117],[7,142],[7,156],[7,171],[7,189],[8,1],[8,22],[8,41],[8,61],[9,1],[9,19],[9,34],[9,46],[9,60],[9,75],[9,93],[9,111],[9,122],[10,11],[10,26],[10,53],[10,71],[10,90],[11,6],[11,24],[11,41],[11,61],[11,84],[11,108],[12,7],[12,30],[12,53],[12,77],[12,101],[13,5],[13,19],[13,35],[14,10],[14,28],[15,1],[15,50],[16,1],[16,30],[16,51],[16,75],[16,90],[16,111],[17,1],[17,23],[17,50],[17,70],[17,99],[18,17],[18,32],[18,51],[18,75],[18,99],[19,22],[19,59],[20,1],[20,55],[20,83],[20,111],[21,1],[21,29],[21,51],[21,83],[22,1],[22,19],[22,38],[22,60],[23,1],[23,36],[23,75],[24,1],[24,21],[24,35],[24,53],[25,1],[25,21],[25,53],[26,1],[26,52],[26,111],[26,181],[27,1],[27,27],[27,56],[27,82],[28,12],[28,29],[28,51],[28,76],[29,1],[29,26],[29,46],[30,1],[30,31],[30,54],[31,22],[32,11],[33,1],[33,18],[33,31],[33,51],[33,60],[34,10],[34,24],[34,46],[35,15],[35,41],[36,28],[36,60],[37,22],[37,83],[37,145],[38,21],[38,52],[39,8],[39,32],[39,53],[40,1],[40,21],[40,41],[40,66],[41,9],[41,25],[41,47],[42,13],[42,27],[42,51],[43,24],[43,57],[44,17],[45,12],[46,1],[46,21],[47,10],[47,33],[48,18],[49,1],[49,14],[50,27],[51,31],[52,24],[53,26],[54,9],[55,1],[56,1],[56,75],[57,16],[58,1],[58,14],[59,11],[60,7],[62,1],[63,4],[65,1],[66,1],[67,1],[68,1],[69,1],[70,19],[72,1],[73,20],[75,1],[76,19],[78,1],[80,1],[82,1],[84,1],[87,1],[90,1],[94,1],[100,9]]};
+const state = { quran: null, adhkar: null, countries: null, normAyahs: null, pages: null, offs: null, total: 0 };
 
 /* ---------- data ---------- */
 async function getJSON(url) {
@@ -236,7 +237,8 @@ async function boot() {
     const [quran, adhkar, countries] = await Promise.all([
       getJSON('quran.json'), getJSON('adhkar.json'), getJSON('countries.json'),
     ]);
-    state.quran = quran; state.adhkar = adhkar; state.countries = countries;
+    state.quran = quran; state.adhkar = adhkar; state.countries = countries; state.pages = PAGES_META;
+    buildIndex();
     settings.mushaf = mushafEdition();
     settings.tajweed = settings.mushaf === 'tajweed';
     saveSettings();
@@ -382,9 +384,15 @@ function setChrome(route, title, showBack, actionsHTML) {
   $('#topactions').innerHTML = (actionsHTML || '') + '<button class="icon-btn theme-btn" id="theme-toggle" aria-label="الثيم">☾</button>';
   const tb = $('#theme-toggle');
   if (tb) { tb.textContent = resolvedTheme() === 'dark' ? '☀' : '☾'; tb.addEventListener('click', cycleTheme); }
+  const tabMap = {
+    home: 'prayer', prayer: 'prayer', qibla: 'prayer',
+    mushaf: 'quran', surah: 'quran', page: 'quran', listen: 'quran', radio: 'quran',
+    library: 'library', worship: 'worship', settings: 'settings',
+    adhkar: 'worship', tasbih: 'worship', calendar: 'worship', hadith: 'library',
+    ruqya: 'library', teach: 'library', hajj: 'library', about: 'settings',
+  };
   $$('#tabbar a').forEach((a) => {
-    const t = a.dataset.tab;
-    a.classList.toggle('active', (route === 'home' || route === 'surah' || route === 'mushaf') ? t === 'read' : t === route);
+    a.classList.toggle('active', a.dataset.tab === (tabMap[route] || route));
   });
 }
 
@@ -409,6 +417,10 @@ function router() {
   const hidePlayer = !$('#player').hidden && route !== 'surah' && route !== 'listen';
   if (hidePlayer) { stopAudio(); showPlayer(false); }
 
+  if (route === 'library') return viewLibrary();
+  if (route === 'worship') return viewWorship();
+  if (route === 'settings') return viewSettings();
+  if (route === 'page') return viewPage(parseInt(parts[1], 10) || 1);
   if (route === 'mushaf') return viewMushaf();
   if (route === 'surah') return viewSurah(parseInt(parts[1], 10), q);
   if (route === 'listen') return viewListen();
@@ -429,16 +441,133 @@ function router() {
 window.addEventListener('hashchange', router);
 
 /* ============================================================
+   v7 — نقاط وبستان، حسابات المواقيت، هندسة صفحات المصحف
+   ============================================================ */
+const GOAL = 100;
+const BASMALA = 'بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ';
+
+function statsAll() { return store.get('stats', {}) || {}; }
+function todayStat() { return statsAll()[todayKey()] || {}; }
+function pointsOf(d) { return (d.tasbih || 0) + (d.dhikr || 0) * 25 + (d.prayer || 0) * 10; }
+function addStat(kind, n) {
+  const s = statsAll(); const k = todayKey();
+  const d = s[k] || (s[k] = { tasbih: 0, dhikr: 0, prayer: 0 });
+  d[kind] = Math.max(0, (d[kind] || 0) + (n || 1));
+  s[k] = d; store.set('stats', s);
+}
+function totalPoints() { const s = statsAll(); return Object.keys(s).reduce((a, k) => a + pointsOf(s[k]), 0); }
+function dayStreak() {
+  const s = statsAll(); const d = new Date();
+  if (!pointsOf(s[todayKey()] || {})) d.setDate(d.getDate() - 1);
+  let n = 0;
+  for (let i = 0; i < 500; i++) {
+    const k = d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+    if (!pointsOf(s[k] || {})) break;
+    n++; d.setDate(d.getDate() - 1);
+  }
+  return n;
+}
+function prayedSet() { return store.get('prayed:' + todayKey(), {}) || {}; }
+function togglePrayed(k) {
+  const p = prayedSet();
+  if (p[k]) { delete p[k]; addStat('prayer', -1); } else { p[k] = 1; addStat('prayer', 1); }
+  store.set('prayed:' + todayKey(), p);
+  return !!p[k];
+}
+function gardenOf(pts) { return { roses: Math.floor(pts / 100), trees: Math.floor(pts / 1000) }; }
+
+let _ram = null;
+function daysToRamadan() {
+  if (_ram !== null) return _ram;
+  const h = hijriOf(new Date());
+  if (!h) { _ram = undefined; return undefined; }
+  if (h.m === 9) { _ram = 0; return 0; }
+  const d = new Date();
+  for (let i = 1; i <= 400; i++) {
+    d.setDate(d.getDate() + 1);
+    const hh = hijriOf(d);
+    if (hh && hh.m === 9 && hh.d === 1) { _ram = i; return i; }
+  }
+  _ram = undefined; return undefined;
+}
+
+function nowSec(tz) {
+  try {
+    const p = new Intl.DateTimeFormat('en-GB', { timeZone: tz, hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }).formatToParts(new Date());
+    const g = (t) => +p.find((x) => x.type === t).value;
+    return g('hour') * 3600 + g('minute') * 60 + g('second');
+  } catch (e) { const d = new Date(); return d.getHours() * 3600 + d.getMinutes() * 60 + d.getSeconds(); }
+}
+function nextPrayerFull(times, tz) {
+  const order = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
+  const n = nowSec(tz);
+  for (let i = 0; i < order.length; i++) {
+    const k = order[i]; const at = toMin(times[k]) * 60;
+    if (at > n) {
+      const prev = i > 0 ? toMin(times[order[i - 1]]) * 60 : toMin(times.isha) * 60 - 86400;
+      return { key: k, remain: at - n, span: Math.max(120, at - prev), tomorrow: false };
+    }
+  }
+  const at = toMin(times.fajr) * 60 + 86400;
+  return { key: 'fajr', remain: at - n, span: Math.max(120, at - toMin(times.isha) * 60), tomorrow: true };
+}
+function hms(sec) {
+  const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s2 = Math.floor(sec % 60);
+  return ar(pad(h) + ':' + pad(m) + ':' + pad(s2));
+}
+
+/* هندسة المصحف: فهرس عام للآيات + صفحة/جزء/حزب */
+function buildIndex() {
+  let t = 0;
+  state.offs = state.quran.surahs.map((x) => { const o = t; t += x.ayahs.length; return o; });
+  state.total = t;
+}
+function gIndex(su, a) { return state.offs[su - 1] + (a - 1); }
+function locate(g) {
+  let lo = 0, hi = state.offs.length - 1;
+  while (lo < hi) { const m = (lo + hi + 1) >> 1; if (state.offs[m] <= g) lo = m; else hi = m - 1; }
+  return { s: lo + 1, a: g - state.offs[lo] + 1 };
+}
+function pStart(p) { const r = state.pages.p[p - 1]; return gIndex(r[0], r[1]); }
+function pageOf(g) {
+  const arr = state.pages.p; let lo = 0, hi = arr.length - 1;
+  while (lo < hi) { const m = (lo + hi + 1) >> 1; if (pStart(m + 1) <= g) lo = m; else hi = m - 1; }
+  return lo + 1;
+}
+function refOf(g, key) {
+  const arr = state.pages[key]; let lo = 0, hi = arr.length - 1;
+  while (lo < hi) { const m = (lo + hi + 1) >> 1; if (gIndex(arr[m][0], arr[m][1]) <= g) lo = m; else hi = m - 1; }
+  return key === 'h' ? Math.ceil((lo + 1) / 4) : lo + 1;
+}
+function dhikrCat(word) {
+  const cats = (state.adhkar && state.adhkar.cats) || {};
+  const key = Object.keys(cats).find((k) => String(cats[k].k || '').includes(word));
+  return key != null ? key : '';
+}
+const IC_LEAF = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19c0-7.5 5-12 14-13 0 9-4.5 14-12 14H5z"/><path d="M9 15c1.8-3 4-5.2 7-6.6"/></svg>';
+function goalHTML() {
+  const t = (todayStat().tasbih || 0);
+  const pct = Math.min(100, Math.round(100 * t / GOAL));
+  return '<div class="goal-h"><span class="g-t">هدف اليوم (تسبيح)</span><span class="g-s">' + ar(dayStreak()) + ' يوم متتابع</span></div>' +
+    '<div class="goal-bar"><i style="width:' + pct + '%"></i></div>' +
+    '<div class="goal-n"><span><b>' + ar(t) + '</b> من ' + ar(GOAL) + '</span><span>' +
+    (t >= GOAL ? 'تم الهدف ✓' : 'كمّل ' + ar(GOAL - t) + ' تسبيحة') + '</span></div>';
+}
+function paintGoal() { const el = $('#dash-goal'); if (el) el.innerHTML = goalHTML(); }
+
+/* ============================================================
    HOME
    ============================================================ */
 function viewHome() {
   setChrome('home', 'بيان', false, '');
-  const last = store.get('lastRead', null);
-  const surahs = state.quran.surahs;
   const hj = hijriOf(new Date());
   const hijri = hj ? ar(hj.d) + ' ' + HIJRI_MONTHS[hj.m - 1] + ' ' + ar(hj.y) + ' هـ' : '';
+  const nowD = new Date();
+  const hr = nowD.getHours();
+  const hi = hr < 5 ? 'قيام مبارك' : hr < 12 ? 'صباح الخير' : hr < 17 ? 'نهارك طيب' : hr < 21 ? 'مساء الخير' : 'مساء الورد';
+  const greg = WEEKDAYS[nowD.getDay()] + ' ' + ar(nowD.getDate()) + ' ' + GREG_MONTHS[nowD.getMonth()];
 
-  const greet = '<section class="hero">' +
+  const hero = '<section class="hero">' +
     '<svg class="hero-orn" viewBox="0 0 320 210" aria-hidden="true" preserveAspectRatio="none">' +
       '<path d="M8 205V96C8 46 76 10 160 10s152 36 152 86v109" fill="none" stroke="url(#hg)" stroke-width="1.6"/>' +
       '<path d="M24 205V100C24 58 86 26 160 26s136 32 136 74v105" fill="none" stroke="url(#hg)" stroke-width=".9" opacity=".65"/>' +
@@ -456,91 +585,541 @@ function viewHome() {
     '<div class="hero-meta"><span class="hero-salam">السلام عليكم</span><span class="hero-dot">•</span><span>' + hijri + '</span></div>' +
   '</section>';
 
-  const hero = '<section class="hp-card">' +
-    '<div class="hp-head"><span class="hp-label">الصلاة القادمة</span><span id="hp-loc">—</span></div>' +
-    '<div class="hp-body">' +
-      '<svg class="hp-arc" viewBox="0 0 120 120" aria-hidden="true">' +
-        '<circle class="arc-track" cx="60" cy="60" r="52"></circle>' +
-        '<circle class="arc-fill" id="arc-fill" cx="60" cy="60" r="52"></circle>' +
-      '</svg>' +
-      '<div class="hp-center">' +
-        '<div class="hp-name" id="hp-name">—</div>' +
-        '<div class="hp-count" id="hp-count">—</div>' +
-        '<div class="hp-at" id="hp-at"></div>' +
-      '</div>' +
-    '</div>' +
-    '<a class="hp-foot" href="#/prayer"><span>كل المواقيت</span><span>›</span></a>' +
+  const sky = '<section class="dash-sky" id="dash-sky">' +
+    '<div class="ds-top"><span class="ds-chip">' + greg + '</span><span>' + hi + '</span></div>' +
+    '<div class="ds-city" id="ds-city">' + (settings.loc ? esc(settings.loc.label || settings.loc.name || 'موقعي') : 'اختَر مكانك لمواقيت دقيقة') + '</div>' +
+    '<div class="ds-cd" id="ds-cd">—:—:—</div>' +
+    '<div class="ds-next" id="ds-next">جاري حساب المواقيت…</div>' +
+    '<div class="ds-bar"><i id="ds-bar"></i></div>' +
+    '<div class="ds-ram"><span>المتبقي حتى شهر رمضان</span><b id="ds-ram">—</b></div>' +
   '</section>';
 
-  let cont;
-  if (last) {
-    const s0 = surahs[last.s - 1];
-    cont = '<a class="cont-card" href="#/surah/' + last.s + '?a=' + last.a + '">' +
-      '<span class="cont-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 5.5v15"/></svg></span>' +
-      '<span class="cont-body"><span class="cont-k">متابعة القراءة</span><span class="cont-t">سورة ' + esc(s0.name) + ' • آية ' + ar(last.a) + '</span></span>' +
-      '<span class="cont-go">›</span></a>';
-  } else {
-    cont = '<a class="cont-card" href="#/surah/1">' +
-      '<span class="cont-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 5.5v15"/></svg></span>' +
-      '<span class="cont-body"><span class="cont-k">ابدأ القراءة</span><span class="cont-t">سورة الفاتحة</span></span>' +
-      '<span class="cont-go">›</span></a>';
-  }
+  const times = '<div class="times" id="dash-times">' +
+    ['fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha'].map((k) =>
+      '<div class="tcell" data-k="' + k + '"><span class="tk">' + PRAYER_NAMES[k] + '</span><span class="tv">—</span></div>'
+    ).join('') + '</div>' +
+    '<p class="times-hint">اضغط على الوقت بعد ما تصلي لتسجيلها في بستانك</p>';
 
-  const tile = (cls, href, icon, title, desc) =>
-    '<a class="tile ' + cls + '" href="' + href + '"><span class="ic">' + icon + '</span>' +
-    '<span><span class="t">' + title + '</span><br><span class="d">' + desc + '</span></span></a>';
+  const goal = '<section class="card goal" id="dash-goal">' + goalHTML() + '</section>';
 
-  const icListen = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5l4.5 4V5.5l-4.5 4z"/><path d="M16 9a4.5 4.5 0 0 1 0 6"/><path d="M18.5 6.5a8 8 0 0 1 0 11"/></svg>';
-  const icPrayer = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>';
-  const icQibla = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg>';
-  const icAdhkar = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.8"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M18.4 5.6L17 7M7 17l-1.4 1.4"/></svg>';
-  const icTasbih = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="10.5" r="6.6" stroke-dasharray="0.1 3.3" stroke-width="2.6" stroke-linecap="round"/><path d="M12 17.4v3.4"/><path d="M10.6 20.8h2.8"/></svg>';
-  const icCalendar = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="6" width="16" height="14" rx="3"/><path d="M8 3.5v4M16 3.5v4M4 11h16"/></svg>';
-  const icTeach = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4H19v16H6.5A2.5 2.5 0 0 0 4 22z"/><path d="M8 9h7M8 13h5"/></svg>';
-  const icHajj = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 4.5v9L12 21l-7-4.5v-9z"/><path d="M12 12l7-4.5M12 12v9M12 12L5 7.5"/></svg>';
-  const icRadio = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="2.2"/><path d="M8.2 8.2a5.4 5.4 0 0 0 0 7.6M15.8 15.8a5.4 5.4 0 0 0 0-7.6M5.4 5.4a9.4 9.4 0 0 0 0 13.2M18.6 18.6a9.4 9.4 0 0 0 0-13.2"/></svg>';
-
-  const icHadith = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5h9.5A2.5 2.5 0 0 1 17 7v13H7.5A2.5 2.5 0 0 1 5 17.5z"/><path d="M17 7h2v13h-2"/><path d="M8.5 8.5h5M8.5 12h5M8.5 15.5h3"/></svg>';
-  const icRuqya = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v6c0 4.2-2.9 7.6-7 9-4.1-1.4-7-4.8-7-9V6z"/><path d="M13.2 9.4a2.7 2.7 0 1 0 0 5.2 3.3 3.3 0 1 1 0-5.2z"/></svg>';
+  const icSun = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M18.4 5.6L17 7M7 17l-1.4 1.4"/></svg>';
+  const icMoon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8.2 8.2 0 1 0 10.5 10.5z"/></svg>';
   const icMushaf = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5C10.2 5 7.6 4.3 4.5 4.5v13c3.1-.2 5.7.5 7.5 2 1.8-1.5 4.4-2.2 7.5-2v-13c-3.1-.2-5.7.5-7.5 2z"/><path d="M12 6.5v13"/></svg>';
+  const icBead = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="10.5" r="6.6" stroke-dasharray="0.1 3.3" stroke-width="2.6" stroke-linecap="round"/><path d="M12 17.4v3.4"/><path d="M10.6 20.8h2.8"/></svg>';
 
-  const gtile = (href, icon, title, desc) =>
-    '<a class="gtile" href="' + href + '"><span class="gt-ic">' + icon + '</span>' +
-    '<span class="gt-t">' + title + '</span><span class="gt-d">' + desc + '</span></a>';
+  const dcard = (href, ic, t, d) => '<a class="dcard" href="' + href + '"><span class="d-ic">' + ic + '</span>' +
+    '<span class="d-t">' + t + '</span><span class="d-d">' + d + '</span></a>';
 
-  const tiles = '<div class="gt-head"><span class="gt-line"></span><span class="gt-k">الأقسام</span><span class="gt-line"></span></div>' +
-    '<div class="gtiles">' +
-    gtile('#/mushaf', icMushaf, 'المصحف', '١١٤ سورة • ٣ نسخ') +
-    gtile('#/listen', icListen, 'التلاوات', '٨ شيوخ • آية بآية') +
-    gtile('#/prayer', icPrayer, 'مواقيت الصلاة', 'لأي دولة') +
-    gtile('#/qibla', icQibla, 'القبلة', 'اتجاه الكعبة') +
-    gtile('#/adhkar', icAdhkar, 'الأذكار', 'صباح ومساء') +
-    gtile('#/tasbih', icTasbih, 'المسبحة', 'عدّاد بلمسة') +
-    gtile('#/radio', icRadio, 'بث قرآني', 'محطات مباشرة') +
-    gtile('#/hadith', icHadith, 'الأحاديث', 'مرتبة بالباب') +
-    gtile('#/ruqya', icRuqya, 'الرقية الشرعية', 'آيات الشفاء') +
-    gtile('#/calendar', icCalendar, 'التقويم', 'هجري وميلادي') +
-    gtile('#/teach', icTeach, 'التعليم', 'وضوء وصلاة') +
-    gtile('#/hajj', icHajj, 'الحج والعمرة', 'خطوات وأدعية') +
+  const duo = '<div class="sect"><span class="sect-dash"></span><span class="sect-t">أذكار سريعة</span><span class="sect-line"></span></div>' +
+    '<div class="duo">' +
+    dcard('#/adhkar/' + dhikrCat('صباح'), icSun, 'أذكار الصباح', 'حصّن يومك') +
+    dcard('#/adhkar/' + dhikrCat('مساء'), icMoon, 'أذكار المساء', 'قبل ما تنام') +
+    dcard('#/mushaf', icMushaf, 'المصحف', 'صفحات مصحف المدينة') +
+    dcard('#/tasbih', icBead, 'المسبحة', 'اجمع نقاط بستانك') +
     '</div>';
 
-  $('#app').innerHTML = greet + hero + cont + tiles +
-    '<p class="muted small" style="text-align:center;margin:18px 0"><a href="#/about">عن التطبيق والمصادر</a></p>';
+  const last = store.get('lastRead', null);
+  let cont = '';
+  if (last) {
+    const su = state.quran.surahs[last.s - 1];
+    const pg = pageOf(gIndex(last.s, last.a));
+    cont = '<a class="cont-big" href="#/page/' + pg + '">' +
+      '<span class="cb-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5C10.2 5 7.6 4.3 4.5 4.5v13c3.1-.2 5.7.5 7.5 2 1.8-1.5 4.4-2.2 7.5-2v-13c-3.1-.2-5.7.5-7.5 2z"/><path d="M12 6.5v13"/></svg></span>' +
+      '<span class="cb-b"><span class="cb-k">متابعة القراءة</span><span class="cb-t">سورة ' + esc(su.name) + ' • آية ' + ar(last.a) + '</span>' +
+      '<span class="cb-p">صفحة ' + ar(pg) + ' من ' + ar(state.pages ? state.pages.p.length : 604) + '</span></span>' +
+      '<span class="cb-pct">' + ar(Math.round(100 * last.a / su.ayahs.length)) + '%</span></a>';
+  }
 
-  fillNextPrayer();
+  $('#app').innerHTML = hero + sky + times + goal + cont + duo +
+    '<p class="note" style="text-align:center;margin:16px 0"><a href="#/library">كل الأقسام في المكتبة ›</a> &nbsp;•&nbsp; <a href="#/about">عن التطبيق والمصادر</a></p>';
+
+  fillDash();
+}
+
+async function fillDash() {
+  const ramEl = $('#ds-ram');
+  if (ramEl) {
+    const d = daysToRamadan();
+    ramEl.textContent = d === 0 ? 'رمضان كريم 🌙' : (d == null ? '—' : ar(d) + ' يومًا');
+  }
+  if (!$('#dash-sky')) return;
+  const loc = settings.loc;
+  if (!loc) {
+    const c = $('#ds-cd'); if (c) c.textContent = '—';
+    const n = $('#ds-next'); if (n) n.textContent = 'اضغط هنا لاختيار مدينتك';
+    const city = $('#ds-city');
+    if (city) city.innerHTML = '<a href="#/prayer" style="color:#fff;text-decoration:underline">اختَر مكانك</a>';
+    $('#dash-sky').addEventListener('click', () => { location.hash = '#/prayer'; });
+    return;
+  }
+  let data;
+  try { data = await getTimings(loc); } catch (e) {
+    const c = $('#ds-cd'); if (c) c.textContent = '—';
+    const n = $('#ds-next'); if (n) n.textContent = 'تعذر جلب المواقيت — اضغط لفتح صفحة المواقيت';
+    const sky = $('#dash-sky');
+    if (sky) sky.addEventListener('click', () => { location.hash = '#/prayer'; });
+    return;
+  }
+  const paintTimes = () => {
+    const np = nextPrayerFull(data.times, data.tz);
+    const pr = prayedSet();
+    $$('#dash-times .tcell').forEach((c) => {
+      const k = c.dataset.k;
+      const v = c.querySelector('.tv');
+      if (v) v.textContent = ar(data.times[k] || '—');
+      c.classList.toggle('next', k === np.key);
+      c.classList.toggle('done', !!pr[k] && k !== 'sunrise');
+    });
+    return np;
+  };
+  const tick = () => {
+    if (!$('#dash-cd') && !$('#ds-cd')) return;
+    const np = paintTimes();
+    const cd = $('#ds-cd');
+    if (cd) cd.textContent = hms(np.remain);
+    const nx = $('#ds-next');
+    if (nx) nx.textContent = 'المتبقي على ' + PRAYER_NAMES[np.key] + (np.tomorrow ? ' (غدًا)' : '') + ' • ' + ar(data.times[np.key]);
+    const bar = $('#ds-bar');
+    if (bar) bar.style.width = Math.round(100 * Math.max(0, Math.min(1, 1 - np.remain / np.span))) + '%';
+  };
+  tick();
+  if (ticker) clearInterval(ticker);
+  ticker = setInterval(tick, 1000);
+  $$('#dash-times .tcell').forEach((c) => c.addEventListener('click', () => {
+    const k = c.dataset.k;
+    if (k === 'sunrise') return;
+    const on = togglePrayed(k);
+    paintTimes(); paintGoal();
+    flash(on ? 'تسجّلت ' + PRAYER_NAMES[k] + ' في بستانك ✓' : 'شيلنا تسجيل ' + PRAYER_NAMES[k]);
+  }));
+}
+
+/* ============================================================
+   LIBRARY — مكتبة المحتوى (أونلاين / بدون نت / صوتيات)
+   ============================================================ */
+let libTab = 'online';
+function viewLibrary() {
+  setChrome('library', 'المكتبة', false, '');
+  const tabs = [['online', 'مكتبة أونلاين'], ['offline', 'بدون نت'], ['audio', 'الصوتيات']];
+  const segs = '<div class="segs" id="lib-segs">' + tabs.map(([k, n]) =>
+    '<button data-t="' + k + '" class="' + (libTab === k ? 'on' : '') + '">' + n + '</button>').join('') + '</div>';
+
+  $('#app').innerHTML = segs + '<div id="lib-body"></div>';
+  $$('#lib-segs button').forEach((b) => b.addEventListener('click', () => {
+    libTab = b.dataset.t;
+    $$('#lib-segs button').forEach((x) => x.classList.toggle('on', x === b));
+    paintLibrary();
+  }));
+  paintLibrary();
+}
+
+function libIcon(kind) {
+  const ic = {
+    adhkar: '<circle cx="12" cy="12" r="3.8"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M18.4 5.6L17 7M7 17l-1.4 1.4"/>',
+    hadith: '<path d="M5 4.5h9.5A2.5 2.5 0 0 1 17 7v13H7.5A2.5 2.5 0 0 1 5 17.5z"/><path d="M17 7h2v13h-2"/><path d="M8.5 8.5h5M8.5 12h5"/>',
+    ruqya: '<path d="M12 3l7 3v6c0 4.2-2.9 7.6-7 9-4.1-1.4-7-4.8-7-9V6z"/><path d="M13.2 9.4a2.7 2.7 0 1 0 0 5.2 3.3 3.3 0 1 1 0-5.2z"/>',
+    teach: '<path d="M4 6.5A2.5 2.5 0 0 1 6.5 4H19v16H6.5A2.5 2.5 0 0 0 4 22z"/><path d="M8 9h7M8 13h5"/>',
+    hajj: '<path d="M12 3l7 4.5v9L12 21l-7-4.5v-9z"/><path d="M12 12l7-4.5M12 12v9M12 12L5 7.5"/>',
+    calendar: '<rect x="4" y="6" width="16" height="14" rx="3"/><path d="M8 3.5v4M16 3.5v4M4 11h16"/>',
+    mushaf: '<path d="M12 6.5C10.2 5 7.6 4.3 4.5 4.5v13c3.1-.2 5.7.5 7.5 2 1.8-1.5 4.4-2.2 7.5-2v-13c-3.1-.2-5.7.5-7.5 2z"/><path d="M12 6.5v13"/>',
+    listen: '<path d="M4 9.5v5h3.5l4.5 4V5.5l-4.5 4z"/><path d="M16 9a4.5 4.5 0 0 1 0 6"/><path d="M18.5 6.5a8 8 0 0 1 0 11"/>',
+    radio: '<circle cx="12" cy="12" r="2.2"/><path d="M8.2 8.2a5.4 5.4 0 0 0 0 7.6M15.8 15.8a5.4 5.4 0 0 0 0-7.6M5.4 5.4a9.4 9.4 0 0 0 0 13.2M18.6 18.6a9.4 9.4 0 0 0 0-13.2"/>',
+    qibla: '<circle cx="12" cy="12" r="8.5"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>',
+    tasbih: '<circle cx="12" cy="10.5" r="6.6" stroke-dasharray="0.1 3.3" stroke-width="2.6" stroke-linecap="round"/><path d="M12 17.4v3.4"/>',
+  };
+  return '<svg viewBox="0 0 24 24" aria-hidden="true">' + (ic[kind] || ic.mushaf) + '</svg>';
+}
+
+function libCard(href, kind, title, desc) {
+  return '<a href="' + href + '"><span class="l-ic">' + libIcon(kind) + '</span>' +
+    '<span class="l-t">' + title + '</span><span class="l-dash"></span><span class="l-d">' + desc + '</span></a>';
+}
+
+function paintLibrary() {
+  const box = $('#lib-body');
+  if (!box) return;
+  const last = store.get('lastRead', null);
+  let cont = '';
+  if (last && state.pages) {
+    const su = state.quran.surahs[last.s - 1];
+    const pg = pageOf(gIndex(last.s, last.a));
+    const pct = Math.round(100 * last.a / su.ayahs.length);
+    cont = '<a class="cont-big" href="#/page/' + pg + '">' +
+      '<span class="cb-ic">' + libIcon('mushaf') + '</span>' +
+      '<span class="cb-b"><span class="cb-k">أكمل القراءة</span><span class="cb-t">سورة ' + esc(su.name) + ' — آية ' + ar(last.a) + '</span>' +
+      '<span class="cb-p">صفحة ' + ar(pg) + '</span></span><span class="cb-pct">' + ar(pct) + '%</span></a>';
+  } else {
+    cont = '<a class="cont-big" href="#/page/1">' +
+      '<span class="cb-ic">' + libIcon('mushaf') + '</span>' +
+      '<span class="cb-b"><span class="cb-k">ابدأ القراءة</span><span class="cb-t">المصحف — صفحة ١</span>' +
+      '<span class="cb-p">١١٤ سورة • ٦٠٤ صفحات</span></span><span class="cb-pct">›</span></a>';
+  }
+
+  if (libTab === 'online') {
+    box.innerHTML = cont +
+      '<div class="sect"><span class="sect-dash"></span><span class="sect-t">أقسام المكتبة</span><span class="sect-line"></span></div>' +
+      '<div class="lib-grid">' +
+      libCard('#/adhkar', 'adhkar', 'الأذكار', 'صباح ومساء وأذكار اليوم') +
+      libCard('#/hadith', 'hadith', 'الأحاديث', 'مرتّبة بالأبواب') +
+      libCard('#/ruqya', 'ruqya', 'الرقية الشرعية', 'آيات الشفاء والدعاء') +
+      libCard('#/teach', 'teach', 'التعليم', 'وضوء وصلاة خطوة بخطوة') +
+      libCard('#/hajj', 'hajj', 'الحج والعمرة', 'المناسك والأدعية') +
+      libCard('#/calendar', 'calendar', 'التقويم', 'هجري وميلادي والمناسبات') +
+      '</div>' +
+      '<p class="note" style="margin-top:14px">كل المحتوى هنا من مصادر مفتوحة مذكورة في «عن التطبيق»: النص العثماني، حصن المسلم، وصحيح الأحاديث. مفيش كتب أو فيديوهات منقولة من تطبيقات تانية.</p>';
+    return;
+  }
+
+  if (libTab === 'offline') {
+    box.innerHTML =
+      '<div class="sect"><span class="sect-dash"></span><span class="sect-t">شغّال بدون إنترنت</span><span class="sect-line"></span></div>' +
+      '<div class="lib-grid">' +
+      libCard('#/mushaf', 'mushaf', 'المصحف كامل', 'النص محفوظ على جهازك') +
+      libCard('#/adhkar', 'adhkar', 'الأذكار', 'محفوظة بدون نت') +
+      libCard('#/hadith', 'hadith', 'الأحاديث', 'محفوظة بدون نت') +
+      libCard('#/qibla', 'qibla', 'القبلة', 'بوصلة الجهاز') +
+      '</div>' +
+      '<div class="card surf-pad" style="margin-top:12px"><div class="tr-t">التلاوات المحمّلة</div>' +
+      '<div class="tr-d" id="off-audio">بنجهّز الحساب…</div>' +
+      '<p class="note" style="margin:8px 0 0">تحميل السور بيتم من صفحة السورة نفسها (زرار «تحميل السورة»)، وبتتخزن على الجهاز للاستماع بدون نت.</p></div>';
+    (async () => {
+      const el = $('#off-audio');
+      if (!el) return;
+      try {
+        if (!('caches' in window)) { el.textContent = 'التحميل غير مدعوم على المتصفح ده'; return; }
+        const c = await caches.open('quran-audio');
+        const ks = await c.keys();
+        const set = {};
+        ks.forEach((r) => {
+          const m = /\/(\d{3})(\d{3})\.mp3/.exec(new URL(r.url).pathname);
+          if (m) set[+m[1]] = (set[+m[1]] || 0) + 1;
+        });
+        const n = Object.keys(set).length;
+        el.textContent = n ? ar(n) + ' سورة محمّلة للاستماع بدون نت' : 'مفيش سور محمّلة لحد الآن';
+      } catch (e) { el.textContent = ''; }
+    })();
+    return;
+  }
+
+  box.innerHTML = cont +
+    '<div class="sect"><span class="sect-dash"></span><span class="sect-t">الصوتيات</span><span class="sect-line"></span></div>' +
+    '<div class="lib-grid">' +
+    libCard('#/listen', 'listen', 'التلاوات', '٨ شيوخ • آية بآية') +
+    libCard('#/radio', 'radio', 'بث قرآني', 'محطات مباشرة') +
+    '</div>' +
+    '<p class="note" style="margin-top:14px">الصوتيات عندنا تلاوات آية بآية وبث قرآن مباشر. مفيش فيديو في «بيان».</p>';
+}
+
+/* ============================================================
+   WORSHIP — بستاني / المتنافسون (من نقاط المسبحة والأذكار)
+   ============================================================ */
+let wrTab = 'garden';
+let wrPeriod = 'w';
+
+function plantSVG(kind) {
+  if (kind === 't') {
+    return '<svg class="g-plant tree" viewBox="0 0 24 24" aria-hidden="true">' +
+      '<path d="M12 21v-6.4"/>' +
+      '<path d="M12 14.6c-4 0-6.8-2.5-6.8-5.8C5.2 5.2 8 2.8 12 2.8s6.8 2.4 6.8 6c0 3.3-2.8 5.8-6.8 5.8z"/>' +
+      '<path d="M9 8.4c1.8 1 4.2 1 6 0" opacity=".55"/></svg>';
+  }
+  return '<svg class="g-plant" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/>' +
+    '<path d="M12 5.4c2 0 3.6 1.1 3.6 2.6M12 18.6c-2 0-3.6-1.1-3.6-2.6"/>' +
+    '<circle cx="12" cy="12" r="6.4" opacity=".45"/></svg>';
+}
+
+function viewWorship() {
+  setChrome('worship', 'العبادات', false, '');
+  const pts = totalPoints();
+  const g = gardenOf(pts);
+  const name = store.get('pname', '') || 'صاحب البستان';
+  const segs = '<div class="segs" id="wr-segs">' +
+    '<button data-t="garden" class="' + (wrTab === 'garden' ? 'on' : '') + '">بستاني</button>' +
+    '<button data-t="race" class="' + (wrTab === 'race' ? 'on' : '') + '">المتنافسون</button></div>';
+
+  const prof = '<div class="card prof"><span class="p-av">' + IC_LEAF + '</span>' +
+    '<span><span class="p-n">' + esc(name) + '</span><br><span class="p-s">بستانك بيكبر بنقاط المسبحة والأذكار</span></span>' +
+    '<span class="p-pts"><b>' + ar(pts) + '</b><span>إجمالي النقاط</span></span></div>';
+
+  let plants = '';
+  const shown = Math.min(60, g.trees + g.roses);
+  for (let i = 0; i < Math.min(g.trees, shown); i++) plants += plantSVG('t');
+  for (let i = 0; i < shown - Math.min(g.trees, shown); i++) plants += plantSVG('r');
+
+  const garden = '<section class="card garden">' +
+    '<div class="garden-h"><span class="g-name">بستان الجنة</span><span class="g-s small">' + ar(pts) + ' نقطة</span></div>' +
+    '<div class="garden-plot">' + (plants || '<span class="g-empty">لسه البستان فاضي<br>ابدأ تسبيحة أو ذكر، وكل ١٠٠ نقطة = وردة</span>') + '</div>' +
+    '<div class="garden-stats">' +
+      '<div><b>' + ar(g.roses) + '</b><span>وردة</span></div>' +
+      '<div><b>' + ar(g.trees) + '</b><span>شجرة</span></div>' +
+      '<div><b>' + ar(dayStreak()) + '</b><span>يوم متتابع</span></div>' +
+    '</div>' +
+    '<p class="rule">كل ١٠٠ نقطة = وردة، وكل ١٠٠٠ نقطة = شجرة.<br>' +
+    'النقاط: تسبيحة = ١، ذكر كامل من الأذكار = ٢٥، صلاة مسجّلة = ١٠.<br>' +
+    'كل ده محفوظ على جهازك بس، مفيش حسابات ولا سيرفر.</p>' +
+    '<div class="row" style="gap:8px;margin-top:10px"><a class="btn small" href="#/tasbih">افتح المسبحة</a>' +
+    '<a class="btn ghost small" href="#/adhkar">الأذكار</a>' +
+    '<button class="btn ghost small" id="wr-name">' + (store.get('pname', '') ? 'غيّر اسمك' : 'اكتب اسمك') + '</button></div>' +
+  '</section>';
+
+  const race = '<div id="wr-race"></div>';
+
+  $('#app').innerHTML = segs + prof + (wrTab === 'garden' ? garden : race);
+  $$('#wr-segs button').forEach((b) => b.addEventListener('click', () => {
+    wrTab = b.dataset.t; viewWorship();
+  }));
+  const nb = $('#wr-name');
+  if (nb) nb.onclick = () => {
+    const v = prompt('اسمك في البستان', store.get('pname', '') || '');
+    if (v != null) { store.set('pname', String(v).trim().slice(0, 30)); viewWorship(); }
+  };
+  if (wrTab === 'race') paintRace();
+}
+
+function paintRace() {
+  const box = $('#wr-race');
+  if (!box) return;
+  const chips = [['w', 'أسبوعي'], ['m', 'شهري'], ['all', 'الكل']];
+  const s = statsAll();
+  const days = Object.keys(s).sort();
+  const limit = wrPeriod === 'w' ? 7 : wrPeriod === 'm' ? 30 : 4000;
+  const cutoff = new Date(); cutoff.setDate(cutoff.getDate() - limit + 1);
+  const ck = cutoff.getFullYear() + '-' + pad(cutoff.getMonth() + 1) + '-' + pad(cutoff.getDate());
+  const rows = days.filter((d) => wrPeriod === 'all' || d >= ck)
+    .map((d) => {
+      const p = pointsOf(s[d]);
+      const dt = new Date(d + 'T12:00:00');
+      return { d, p, label: WEEKDAYS[dt.getDay()] + ' ' + ar(dt.getDate()) + ' ' + GREG_MONTHS[dt.getMonth()] };
+    })
+    .filter((r) => r.p > 0)
+    .sort((a, b) => b.p - a.p);
+
+  const top = rows.slice(0, 3);
+  const rest = rows.slice(3);
+  const order = [1, 0, 2];
+  const heights = [78, 108, 62];
+  let podium = '';
+  order.forEach((idx, i) => {
+    const r = top[idx];
+    podium += '<div class="pod' + (idx === 0 ? ' first' : '') + '">' +
+      '<div class="p-av2">' + (r ? ar(idx + 1) : '—') + '</div>' +
+      '<div class="p-bar" style="height:' + heights[i] + 'px">' + (r ? ar(r.p) : '') + '</div>' +
+      '<div class="p-nm">' + (r ? esc(r.label) : '—') + '</div></div>';
+  });
+
+  box.innerHTML = '<div class="segs" id="wr-per">' + chips.map(([k, n]) =>
+    '<button data-p="' + k + '" class="' + (wrPeriod === k ? 'on' : '') + '">' + n + '</button>').join('') + '</div>' +
+    '<div class="podium">' + podium + '</div>' +
+    '<div class="card surf-pad" style="margin-top:10px">' +
+      (rows.length ? rows.map((r, i) =>
+        '<div class="rank"><span class="r-i">' + ar(i + 1) + '</span><span class="r-b">' + esc(r.label) + '</span><span class="r-p">' + ar(r.p) + ' نقطة</span></div>'
+      ).join('') : '<div class="note" style="text-align:center;padding:14px">لسه مفيش نقاط في الفترة دي.<br>ابدأ بتسبيح أو أذكار وهتلاقي أيامك هنا.</div>') +
+    '</div>' +
+    '<p class="note" style="text-align:center;margin-top:12px">«المتنافسون» هنا ترتيب أيامك انت — التطبيق بيشتغل على جهازك من غير حسابات، فمفيش ترتيب بين ناس تانية.</p>';
+
+  $$('#wr-per button').forEach((b) => b.addEventListener('click', () => { wrPeriod = b.dataset.p; paintRace(); }));
+}
+
+/* ============================================================
+   SETTINGS — الإعدادات (بث، مظهر، خط، أدوات)
+   ============================================================ */
+const STATIONS = [
+  { id: 'cairo', name: 'إذاعة القرآن الكريم — القاهرة', url: 'https://www.maspero.eg/stream/7', ext: true, note: 'بيفتح الموقع الرسمي للإذاعة المصرية' },
+  { id: 'tarateel', name: 'تراتيل متصلة', url: 'https://qurango.net/radio/tarateel', note: 'بث مباشر متواصل — اتأكدنا إنه شغّال' },
+  { id: 'more', name: 'محطات قرّاء تانية', url: '#/radio', nav: true, note: '٩ محطات داخل التطبيق' },
+];
+let stAudio = null;
+
+function viewSettings() {
+  setChrome('settings', 'الإعدادات', false, '');
+  const cur = STATIONS.find((x) => x.id === settings.station) || STATIONS[1];
+  const dark = resolvedTheme() === 'dark';
+  const auto = themeState.mode === 'auto';
+
+  const rc = '<section class="radio-card">' +
+    '<div class="rc-h"><span class="rc-t">إذاعة القرآن الكريم</span>' +
+    '<span class="rc-s off" id="rc-status">متوقف</span></div>' +
+    '<div class="rc-body"><div class="rc-list">' +
+    STATIONS.map((st) => '<label class="' + (cur.id === st.id ? 'on' : '') + '" data-st="' + st.id + '">' +
+      '<input type="radio" name="station" value="' + st.id + '"' + (cur.id === st.id ? ' checked' : '') + '>' +
+      '<span>' + st.name + '</span></label>').join('') +
+    '</div><button class="rc-play" id="rc-play" aria-label="تشغيل">▶</button></div>' +
+    '<p class="rc-note" id="rc-note">' + cur.note + '</p>' +
+  '</section>';
+
+  const look = '<div class="sect"><span class="sect-dash"></span><span class="sect-t">المظهر والقراءة</span><span class="sect-line"></span></div>' +
+    '<div class="card">' +
+      '<div class="trow"><span><span class="tr-t">المظهر الداكن</span><br><span class="tr-d">مريح للعين بالليل</span></span>' +
+        '<button class="switch' + (dark ? ' on' : '') + '" id="sw-dark" aria-label="المظهر الداكن"><i></i></button></div>' +
+      '<div class="trow"><span><span class="tr-t">تلقائي حسب الجهاز</span><br><span class="tr-d">يتبدّل مع إعداد جهازك</span></span>' +
+        '<button class="switch' + (auto ? ' on' : '') + '" id="sw-auto" aria-label="تلقائي"><i></i></button></div>' +
+      '<div class="trow"><span><span class="tr-t">حجم خط المصحف</span><br><span class="tr-d">' + ar(settings.font) + ' نقطة</span></span>' +
+        '<span class="row" style="gap:6px"><button class="btn ghost small" id="fs-down" dir="ltr">A−</button>' +
+        '<button class="btn ghost small" id="fs-up" dir="ltr">A+</button></span></div>' +
+      '<div class="trow"><span><span class="tr-t">القارئ</span><br><span class="tr-d">' + esc(reciterName(settings.reciter)) + '</span></span>' +
+        '<select id="st-reciter">' + RECITERS.map((r) => '<option value="' + r.id + '"' + (r.id === settings.reciter ? ' selected' : '') + '>' + esc(r.name) + '</option>').join('') + '</select></div>' +
+    '</div>';
+
+  const tools = '<div class="sect"><span class="sect-dash"></span><span class="sect-t">أدوات</span><span class="sect-line"></span></div>' +
+    '<div class="st-grid">' +
+    '<a href="#/prayer"><span class="s-ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></span>المواقيت</a>' +
+    '<a href="#/qibla"><span class="s-ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg></span>القبلة</a>' +
+    '<a href="#/calendar"><span class="s-ic"><svg viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="14" rx="3"/><path d="M8 3.5v4M16 3.5v4M4 11h16"/></svg></span>التقويم</a>' +
+    '<a href="#/listen"><span class="s-ic"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5l4.5 4V5.5l-4.5 4z"/><path d="M16 9a4.5 4.5 0 0 1 0 6"/></svg></span>التلاوات</a>' +
+    '<a href="#/about"><span class="s-ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5"/><circle cx="12" cy="8" r=".9"/></svg></span>عن التطبيق</a>' +
+    '<a href="#/worship"><span class="s-ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="10.5" r="6.6" stroke-dasharray="0.1 3.3" stroke-width="2.6" stroke-linecap="round"/><path d="M12 17.4v3.4"/></svg></span>بستاني</a>' +
+    '<a href="#/settings" id="alarm-tool"><span class="s-ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="7"/><path d="M12 10v3.2l2 1.6M5 4.5l2 2M19 4.5l-2 2"/></svg></span><span class="s-l">المنبه<span class="soon">قريبًا</span></span></a>' +
+    '<a href="#/settings" id="tour-tool"><span class="s-ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.3 2.4c-.6.2-.9.7-.9 1.3v.4"/><circle cx="12" cy="16.6" r=".9"/></svg></span><span class="s-l">جولة تعريفية<span class="soon">قريبًا</span></span></a>' +
+    '</div>';
+
+  $('#app').innerHTML = rc + look + tools +
+    '<p class="note" style="text-align:center;margin:16px 0">«بيان» مجاني بالكامل، وكل حاجة محفوظة على جهازك.</p>';
+
+  $$('.rc-list label').forEach((lb) => lb.addEventListener('click', () => {
+    settings.station = lb.dataset.st;
+    saveSettings();
+    $$('.rc-list label').forEach((x) => x.classList.toggle('on', x === lb));
+    const st = STATIONS.find((x) => x.id === settings.station);
+    const note = $('#rc-note'); if (note) note.textContent = st ? st.note : '';
+  }));
+
+  $('#rc-play').onclick = () => {
+    const st = STATIONS.find((x) => x.id === settings.station) || STATIONS[1];
+    if (st.nav) { location.hash = st.url; return; }
+    if (st.ext) { window.open(st.url, '_blank', 'noopener'); flash('اتفتح موقع الإذاعة في تاب جديد'); return; }
+    toggleStation(st);
+  };
+
+  $('#sw-dark').onclick = () => {
+    themeState.mode = resolvedTheme() === 'dark' ? 'light' : 'dark';
+    store.set('theme', themeState.mode); applyTheme(); viewSettings();
+  };
+  $('#sw-auto').onclick = () => {
+    themeState.mode = 'auto'; store.set('theme', 'auto'); applyTheme(); viewSettings();
+  };
+  $('#fs-up').onclick = () => { settings.font = Math.min(46, settings.font + 2); saveSettings(); viewSettings(); };
+  $('#fs-down').onclick = () => { settings.font = Math.max(20, settings.font - 2); saveSettings(); viewSettings(); };
+  $('#st-reciter').onchange = (e) => { settings.reciter = e.target.value; saveSettings(); flash('القارئ: ' + reciterName(settings.reciter)); };
+  const al = $('#alarm-tool');
+  if (al) al.onclick = (e) => { e.preventDefault(); flash('المنبه لسه مش جاهز — مستنيين رد هاشم عليه'); };
+  const tt = $('#tour-tool');
+  if (tt) tt.onclick = (e) => { e.preventDefault(); flash('الجولة التعريفية هتيجي بعد كده'); };
+}
+
+function toggleStation(st) {
+  const btn = $('#rc-play');
+  const chip = $('#rc-status');
+  if (!stAudio) { stAudio = new Audio(); stAudio.preload = 'none'; }
+  if (!stAudio.paused) {
+    stAudio.pause();
+    if (btn) { btn.textContent = '▶'; btn.classList.remove('on'); }
+    if (chip) { chip.textContent = 'متوقف'; chip.classList.add('off'); }
+    return;
+  }
+  stAudio.src = st.url;
+  const p = stAudio.play();
+  if (p && p.catch) p.catch(() => flash('المتصفح منع التشغيل — جرّب تاني'));
+  stAudio.onerror = () => flash('تعذر تشغيل البث دلوقتي');
+  if (btn) { btn.textContent = '❚❚'; btn.classList.add('on'); }
+  if (chip) { chip.textContent = 'متصل'; chip.classList.remove('off'); }
+}
+
+/* ============================================================
+   MUSHAF PAGE — صفحة مصحف حقيقية (إطار ذهبي، سور متصلة، أرقام مزخرفة)
+   ============================================================ */
+function viewPage(pnum) {
+  if (!state.pages || !state.quran) { location.hash = '#/mushaf'; return; }
+  const total = state.pages.p.length;
+  pnum = Math.max(1, Math.min(total, pnum || 1));
+  const g0 = pStart(pnum);
+  const g1 = pnum < total ? pStart(pnum + 1) : state.total;
+  const st0 = locate(g0);
+  const juz = refOf(g0, 'j');
+  const hizb = refOf(g0, 'h');
+  const surahName = state.quran.surahs[st0.s - 1].name;
+  const ed = mushafEdition();
+
+  const tools = '<button class="icon-btn" id="mp-down" dir="ltr" aria-label="تصغير الخط">A−</button>' +
+    '<button class="icon-btn" id="mp-up" dir="ltr" aria-label="تكبير الخط">A+</button>' +
+    '<button class="icon-btn" id="mp-reveal" aria-label="متابعة الآية">◎</button>';
+  setChrome('page', 'صفحة ' + ar(pnum), true, tools);
+  document.title = 'صفحة ' + ar(pnum) + ' — بيان';
+  $('#back').onclick = () => { location.hash = '#/mushaf'; };
+
+  let body = '';
+  for (let g = g0; g < g1; g++) {
+    const loc = locate(g);
+    if (loc.a === 1) {
+      body += '<div class="mp-surah"><span>سُورَةُ ' + esc(state.quran.surahs[loc.s - 1].name) + '</span></div>';
+      if (loc.s !== 1 && loc.s !== 9) body += '<div class="mp-basmala">' + BASMALA + '</div>';
+    }
+    body += '<span class="mp-ayah" data-s="' + loc.s + '" data-a="' + loc.a + '">' + ayahInner(loc.s, loc.a - 1) + '</span> ';
+  }
+
+  const frame = '<div class="mp-wrap"><div class="mp-frame ed-' + ed + '">' +
+    '<div class="mp-band"><span>الجزء ' + ar(juz) + '</span>' +
+      '<span class="b-c">سورة ' + esc(surahName) + '</span>' +
+      '<span>الحزب ' + ar(hizb) + '</span></div>' +
+    '<div class="mp-body" id="mp-body">' + body + '</div>' +
+    '<div class="mp-foot"><span>الجزء ' + ar(juz) + '</span>' +
+      '<button class="linkbtn" id="mp-goto">صفحة ' + ar(pnum) + ' / ' + ar(total) + '</button>' +
+      '<span>الحزب ' + ar(hizb) + '</span></div>' +
+  '</div></div>';
+
+  const prev = pnum > 1 ? '<a href="#/page/' + (pnum - 1) + '">‹ السابقة</a>' : '<a aria-disabled="true">‹ السابقة</a>';
+  const next = pnum < total ? '<a href="#/page/' + (pnum + 1) + '">التالية ›</a>' : '<a aria-disabled="true">التالية ›</a>';
+  const nav = '<div class="mp-nav">' + prev + '<a href="#/mushaf">فهرس السور</a>' + next + '</div>' +
+    '<p class="mp-tip">اضغط ◎ لتغطية الآيات ومتابعتها آية آية للحفظ والمراجعة.</p>';
+
+  $('#app').innerHTML = frame + nav;
+
+  const applyFs = () => document.documentElement.style.setProperty('--mp-fs', (settings.pfs || 23) + 'px');
+  applyFs();
+  $('#mp-up').onclick = () => { settings.pfs = Math.min(34, (settings.pfs || 23) + 2); saveSettings(); applyFs(); };
+  $('#mp-down').onclick = () => { settings.pfs = Math.max(17, (settings.pfs || 23) - 2); saveSettings(); applyFs(); };
+
+  $('#mp-reveal').onclick = () => {
+    const b = $('#mp-body');
+    const on = b.classList.toggle('hid');
+    $('#mp-reveal').classList.toggle('on', on);
+    $$('.mp-ayah.on').forEach((x) => x.classList.remove('on'));
+    if (on) flash('متابعة الآية: اضغط على الآية تكشفها');
+  };
+  $$('.mp-ayah').forEach((el) => el.addEventListener('click', () => {
+    const b = $('#mp-body');
+    if (!b.classList.contains('hid')) return;
+    el.classList.add('on');
+  }));
+
+  $('#mp-goto').onclick = () => {
+    const v = prompt('رقم الصفحة (١ - ' + ar(total) + ')', String(pnum));
+    if (v == null) return;
+    const n = parseInt(String(v).replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)), 10);
+    if (n >= 1 && n <= total) location.hash = '#/page/' + n;
+    else flash('رقم الصفحة غير صحيح');
+  };
+
+  store.set('lastRead', { s: st0.s, a: st0.a, p: pnum });
 }
 
 /* ============================================================
    MUSHAF HUB — edition picker + surah index (home stays a grid)
    ============================================================ */
+function surahHref(n) {
+  if (!state.pages) return '#/surah/' + n;
+  if (mushafEdition() === 'simple') return '#/surah/' + n;
+  return '#/page/' + pageOf(gIndex(n, 1));
+}
 function surahListHTML() {
-  return state.quran.surahs.map((s) => (
-    '<a href="#/surah/' + s.n + '">' +
+  return state.quran.surahs.map((s) => {
+    const pg = state.pages ? pageOf(gIndex(s.n, 1)) : null;
+    return '<a href="' + surahHref(s.n) + '">' +
       '<span class="num-badge">' + ar(s.n) + '</span>' +
-      '<span style="flex:1"><span class="name">' + esc(s.name) + '</span><span class="meta">' + (s.type === 'm' ? 'مكية' : 'مدنية') + ' • ' + ar(s.ayahs.length) + ' آية</span></span>' +
+      '<span style="flex:1"><span class="name">' + esc(s.name) + '</span><span class="meta">' + (s.type === 'm' ? 'مكية' : 'مدنية') + ' • ' + ar(s.ayahs.length) + ' آية' +
+      (pg ? ' • صفحة ' + ar(pg) : '') + '</span></span>' +
       '<span class="muted">›</span>' +
-    '</a>'
-  )).join('');
+    '</a>';
+  }).join('');
 }
 
 function viewMushaf() {
@@ -550,7 +1129,7 @@ function viewMushaf() {
   const last = store.get('lastRead', null);
 
   const cont = last
-    ? '<a class="cont-card" href="#/surah/' + last.s + '?a=' + last.a + '">' +
+    ? '<a class="cont-card" href="#/page/' + pageOf(gIndex(last.s, last.a)) + '">' +
         '<span class="cont-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 5.5v15"/></svg></span>' +
         '<span class="cont-body"><span class="cont-k">متابعة القراءة</span><span class="cont-t">سورة ' + esc(state.quran.surahs[last.s - 1].name) + ' • آية ' + ar(last.a) + '</span></span>' +
         '<span class="cont-go">›</span></a>'
@@ -576,6 +1155,8 @@ function viewMushaf() {
   $$('.med').forEach((b) => b.addEventListener('click', () => {
     setMushafEdition(b.dataset.ed);
     $$('.med').forEach((x) => x.classList.toggle('on', x === b));
+    const list = $('#surah-list');
+    if (list) list.innerHTML = surahListHTML();
     flash('نسخة المصحف: ' + (MUSHAF_EDITIONS.find((e) => e.id === mushafEdition()) || {}).name);
   }));
 
@@ -595,7 +1176,7 @@ function runSearch(q) {
   const surahs = state.quran.surahs;
   const byName = surahs.filter((s) => normalize(s.name).includes(nq) || s.en.toLowerCase().includes(q.toLowerCase()));
   let html = byName.map((s) => (
-    '<a href="#/surah/' + s.n + '"><span class="num-badge">' + ar(s.n) + '</span>' +
+    '<a href="' + surahHref(s.n) + '"><span class="num-badge">' + ar(s.n) + '</span>' +
     '<span style="flex:1"><span class="name">' + esc(s.name) + '</span><span class="meta">' + ar(s.ayahs.length) + ' آية</span></span></a>'
   )).join('');
 
@@ -1316,7 +1897,11 @@ function viewAdhkarCat(id) {
     left = Math.max(0, left - 1);
     p.left[key] = left;
     store.set('adhkar', p);
-    if (left <= 0) { card.classList.add('done'); btn.textContent = 'تم ✓'; }
+    if (left <= 0) {
+      card.classList.add('done'); btn.textContent = 'تم ✓';
+      addStat('dhikr', 1);
+      flash('ذكر مكتمل ✓ +٢٥ نقطة لبستانك');
+    }
     else btn.textContent = ar(left);
   }));
 }
@@ -1397,6 +1982,7 @@ function viewTasbih() {
       buzz(12);
     }
     store.set('tasbih', s);
+    addStat('tasbih', 1);
     $('#tb-count').textContent = ar(s.count);
     paintBeads(s.count);
   });
