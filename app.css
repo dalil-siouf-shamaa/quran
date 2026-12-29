@@ -1587,8 +1587,18 @@ body.mp-full .mp-frame {
 body.mp-full .mp-band, body.mp-full .mp-foot { flex: 0 0 auto; }
 body.mp-full .mp-frame::before { inset: 0; border-radius: 0; border-width: 2px; }
 body.mp-full .mp-frame.ed-madinah::after, body.mp-full .mp-frame.ed-tajweed::after { inset: 2px; border-radius: 0; }
-body.mp-full #mp-body { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
-body.mp-full .mp-lines { flex: 1 1 auto; height: auto; width: 100%; min-height: 0; padding: 0 0 2px; }
+body.mp-full #mp-body {
+  flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column;
+  padding: 0 !important;
+  overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch; scrollbar-width: none;
+}
+body.mp-full #mp-body::-webkit-scrollbar { display: none; height: 0; }
+body.mp-full .mp-lines {
+  flex: 1 1 auto; height: auto; min-height: 0; padding: 0 7px 2px; box-sizing: border-box;
+  min-width: 100%; width: 100%; max-width: none;
+  justify-content: space-between; row-gap: 1px; text-align: center;
+}
 body.mp-full .mp-nav, body.mp-full .mp-tip { display: none; }
 body.mp-full .mp-band { padding-top: 2px; }
 body.mp-full .mp-lines { line-height: 1.24; }
@@ -1603,6 +1613,43 @@ body.mp-full .mp-lines { line-height: 1.24; }
 }
 body.mp-full .mp-band { padding: 1px 4px 2px; font-size: 10px; }
 body.mp-full .mp-foot { padding: 2px 4px 0; font-size: 10px; }
+
+/* أسهم تقليب الصفحة في شريط الصفحة السفلي */
+.mp-foot .mp-pg { display: inline-flex; align-items: center; gap: 2px; }
+.mp-foot .mp-arrow {
+  background: transparent; border: 0; color: #7A5A1C; font-size: 17px; line-height: 1;
+  padding: 2px 8px; font-weight: 700;
+}
+html[data-theme="dark"] .mp-foot .mp-arrow { color: var(--gold-lite); }
+.mp-foot .mp-arrow:active { opacity: .5; }
+
+/* ===== ورقة التفسير: لوحة سفلية عند الضغط على آية ===== */
+.ayah-sheet {
+  position: fixed; inset-inline: 0; bottom: 0; z-index: 46;
+  background: var(--card); border-top: 1px solid var(--accent-line);
+  border-radius: 20px 20px 0 0; box-shadow: 0 -14px 40px rgba(0,0,0,.22);
+  padding: 6px 14px calc(10px + env(safe-area-inset-bottom));
+  max-width: 820px; margin: 0 auto; animation: pageIn .18s ease-out;
+}
+.ayah-sheet .sh-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 2px 0 4px; }
+.ayah-sheet .sh-ref { font-size: 12.5px; font-weight: 800; color: var(--accent); }
+.ayah-sheet .sh-x { background: transparent; border: 0; color: var(--muted); font-size: 15px; padding: 4px 6px; }
+.ayah-sheet .sh-ayah {
+  font-family: 'Uthmanic Hafs', 'Amiri Quran', serif; font-size: 19px; line-height: 2;
+  color: var(--page-ink); padding: 2px 0 8px; border-bottom: 1px dashed var(--line);
+  max-height: 26vh; overflow: auto;
+}
+.ayah-sheet .sh-tf { padding: 8px 0 6px; }
+.ayah-sheet .tf-h { font-size: 11.5px; font-weight: 800; color: var(--muted); letter-spacing: .2px; margin-bottom: 4px; }
+.ayah-sheet .tf-b { font-size: 15px; line-height: 1.95; color: var(--ink); max-height: 34vh; overflow: auto; padding-inline-end: 2px; }
+.ayah-sheet .tf-load { color: var(--muted); font-size: 13.5px; }
+.ayah-sheet .tf-miss { color: var(--muted); font-size: 13.5px; }
+.ayah-sheet .sh-btns { display: flex; gap: 6px; padding-top: 8px; border-top: 1px solid var(--line); }
+.ayah-sheet .sh-btns button {
+  flex: 1; background: var(--accent-soft); border: 1px solid var(--accent-line);
+  padding: 10px 4px; border-radius: 12px; font-size: 13.5px; font-weight: 700; color: var(--accent);
+}
+html[data-theme="dark"] .ayah-sheet { background: #141d2d; }
 
 /* ضغط أفقي بسيط للصفحة كلها (زي المصحف المطبوع) من غير قص أي كلمة */
 

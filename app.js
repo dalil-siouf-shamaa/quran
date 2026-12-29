@@ -61,7 +61,7 @@ const store = {
 };
 
 const settings = Object.assign(
-  { font: 27, pfs: 23, reciter: RECITERS[0].id, loc: null, method: null, tajweed: true, tarteel: false, mushaf: null, station: 'tarateel', adhan: 'a1', adhanOn: {} },
+  { font: 27, pfs: 26, reciter: RECITERS[0].id, loc: null, method: null, tajweed: true, tarteel: false, mushaf: null, station: 'tarateel', adhan: 'a1', adhanOn: {} },
   store.get('settings', {})
 );
 const saveSettings = () => store.set('settings', settings);
@@ -1490,39 +1490,66 @@ function mushafLinesHTML(pnum, data) {
   }
   return out;
 }
+function mpNaturalWidth(box, vw) {
+  box.style.width = vw + 'px';
+  let W = 0;
+  [...box.querySelectorAll('.mp-line .mp-lw')].forEach((w) => {
+    w.style.wordSpacing = '0px';
+    const r = w.getBoundingClientRect().width;
+    if (r > W) W = r;
+  });
+  return W;
+}
+/* اختيار أكبر حجم خط ممكن: العرض مسموح يزيد عن الشاشة (سحب أفقي زي تكبير المصحف الورقي) */
 function fitMushaf() {
-  const box = $('#mp-lines');
-  if (!box) return;
-  const wid = box.clientWidth - 4;
-  const squeeze = 3.6;
-  const lines = [...box.querySelectorAll('.mp-line .mp-lw')];
-  const nwords = (el) => (el.textContent.trim().match(/\S+/g) || []).length;
-  let lo = 10, hi = 40;
-  for (let i = 0; i < 12; i++) {
+  const body = $('#mp-body'), box = $('#mp-lines');
+  if (!box || !body) return;
+  const vw = body.clientWidth || 390;
+  const H = box.clientHeight || 600;
+  const n = box.querySelectorAll('.mp-line').length || 15;
+  const LH = 1.24;
+  const cap = Math.min(34, Math.max(18, settings.pfs || 26));
+  const maxW = Math.round(Math.max(vw * 1.62, vw + 40));
+  const hFit = Math.floor(H / (n * LH));      // أقصى حجم يسمح بكل السطور رأسيًا
+  let hi = Math.min(cap, hFit), lo = 11;
+  for (let i = 0; i < 9; i++) {
     const mid = (lo + hi) / 2;
     box.style.setProperty('--mp-fs', mid.toFixed(2) + 'px');
-    justifyMushaf(box);
-    const over = box.scrollHeight > box.clientHeight + 8 ||
-      lines.some((w) => w.getBoundingClientRect().width > wid + 0.5);
-    if (over) hi = mid; else lo = mid;
+    const W = mpNaturalWidth(box, vw);
+    if (W > maxW) hi = mid; else lo = mid;
   }
-  box.style.setProperty('--mp-fs', lo.toFixed(2) + 'px');
-  justifyMushaf(box);
+  let fs = lo;
+  box.style.setProperty('--mp-fs', fs.toFixed(2) + 'px');
+  let nat = mpNaturalWidth(box, vw);
+  /* لو الفرق بسيط جدًا، صغّر شعرة بدل ما تقص كلمة */
+  const PAD = 14;                       // حشو يمين وشمال الورقة
+  if (nat + PAD > vw && nat + PAD < vw * 1.10) {
+    fs = fs * ((vw - PAD - 2) / nat);
+    box.style.setProperty('--mp-fs', fs.toFixed(2) + 'px');
+    nat = mpNaturalWidth(box, vw);
+  }
+  const target = Math.max(vw, Math.min(Math.ceil(nat) + PAD + 2, maxW));
+  box.style.width = target + 'px';
+  justifyMushaf(box, target);
+  body.scrollLeft = 0;                        // ابدأ من أول السطر (يمين الصفحة)
+  state.mpFs = fs;
+  state.mpW = target;
 }
-function justifyMushaf(box) {
-  const wid = box.clientWidth - 4;
+function justifyMushaf(box, target) {
+  const wid = (target || box.clientWidth) - 16;
+  const fs = parseFloat(getComputedStyle(box).fontSize) || 20;
   [...box.querySelectorAll('.mp-line .mp-lw')].forEach((w) => {
     w.style.wordSpacing = '0px';
     const nw = w.getBoundingClientRect().width;
     const words = (w.textContent.trim().match(/\S+/g) || []).length;
-    if (words < 3) return;
+    if (words < 2) return;
     let sp = (wid - nw) / (words - 1);
-    if (sp < -3.7) sp = -3.7;
+    const hi = Math.max(2.2, fs * 0.55);
+    if (sp > hi) sp = hi;
+    if (sp < -2.4) sp = -2.4;
     w.style.wordSpacing = sp.toFixed(2) + 'px';
-
   });
 }
-
 function viewPage(pnum) {
   if (!state.pages || !state.quran) { location.hash = '#/mushaf'; return; }
   const total = state.pages.p.length;
@@ -1568,7 +1595,11 @@ function viewPage(pnum) {
       '<span class="b-p">' + ar(pnum) + '</span></div>' +
     '<div class="mp-body" id="mp-body">' + body + '</div>' +
     '<div class="mp-foot"><span>الجزء ' + ar(juz) + '</span>' +
-      '<button class="linkbtn" id="mp-goto">صفحة ' + ar(pnum) + ' / ' + ar(total) + '</button>' +
+      '<span class="mp-pg">' +
+        '<button class="mp-arrow" id="mp-prev" aria-label="الصفحة السابقة">›</button>' +
+        '<button class="linkbtn" id="mp-goto">صفحة ' + ar(pnum) + ' / ' + ar(total) + '</button>' +
+        '<button class="mp-arrow" id="mp-next" aria-label="الصفحة التالية">‹</button>' +
+      '</span>' +
       '<span>الحزب ' + ar(hizb) + '</span></div>' +
   '</div></div>';
 
@@ -1580,13 +1611,19 @@ function viewPage(pnum) {
   document.body.classList.add('mp-full');
   $('#app').innerHTML = frame + nav;
 
-  const applyFs = () => document.documentElement.style.setProperty('--mp-fs', (settings.pfs || 23) + 'px');
+  const applyFs = () => { document.documentElement.style.setProperty('--mp-fs', (settings.pfs || 26) + 'px'); if (md) fitMushaf(); };
   applyFs();
-  $('#mp-up').onclick = () => { settings.pfs = Math.min(34, (settings.pfs || 23) + 2); saveSettings(); applyFs(); };
-  $('#mp-down').onclick = () => { settings.pfs = Math.max(17, (settings.pfs || 23) - 2); saveSettings(); applyFs(); };
+  $('#mp-up').onclick = () => { settings.pfs = Math.min(32, (settings.pfs || 26) + 2); saveSettings(); applyFs(); flash('حجم الخط: ' + ar(settings.pfs)); };
+  $('#mp-down').onclick = () => { settings.pfs = Math.max(18, (settings.pfs || 26) - 2); saveSettings(); applyFs(); flash('حجم الخط: ' + ar(settings.pfs)); };
+  $('#mp-prev').onclick = () => { if (pnum > 1) location.hash = '#/page/' + (pnum - 1); else flash('دي أول صفحة'); };
+  $('#mp-next').onclick = () => { if (pnum < total) location.hash = '#/page/' + (pnum + 1); else flash('دي آخر صفحة'); };
 
   if (md) {
     fitMushaf();
+    const conn = navigator.connection || {};
+    if (!TF && !TF_FAIL && !conn.saveData && !/2g/.test(conn.effectiveType || '')) {
+      setTimeout(() => { if (location.hash.indexOf('#/page/') === 0) loadTafsir(); }, 4000);
+    }
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => fitMushaf());
     let rt = 0;
     window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(fitMushaf, 160); }, { once: true });
@@ -1662,6 +1699,8 @@ function bindPageSwipe(pnum, total) {
 
   wrap.addEventListener('touchmove', (e) => {
     if (!active || done) return;
+    const mb = $('#mp-body');
+    if (mb && mb.scrollWidth > mb.clientWidth + 4) { active = false; return; }
     const t = e.touches[0];
     dx = t.clientX - sx; dy = t.clientY - sy;
     if (!horiz && Math.abs(dx) > 14 && Math.abs(dx) > Math.abs(dy) * 1.3) horiz = true;
@@ -2058,31 +2097,58 @@ function viewSurah(n, q) {
   if (q.get('play')) setTimeout(() => playAyah(surah.n, startAt ? parseInt(startAt, 10) : 1), 250);
 }
 
+/* ---------- التفسير الميسّر (quran.com resource 16 + سدّ الفراغات من tafsir_api) ---------- */
+let TF = null, TF_FAIL = false, TF_P = null;
+function loadTafsir() {
+  if (TF) return Promise.resolve(TF);
+  if (TF_P) return TF_P;
+  if (TF_FAIL) return Promise.resolve(null);
+  TF_P = getJSON('tafsir.json').then((d) => { TF = d; return d; })
+    .catch(() => { TF_FAIL = true; TF_P = null; return null; });
+  return TF_P;
+}
+function tafsirOf(s, a) {
+  return TF && TF[String(s)] ? (TF[String(s)][String(a)] || '') : '';
+}
+
 function showAyahActions(surah, a) {
-  const old = $('.ayah-actions');
+  const old = $('.ayah-sheet, .ayah-actions');
   if (old) old.remove();
   const text = surah.ayahs[a - 1];
-  const bar = document.createElement('div');
-  bar.className = 'ayah-actions';
-  bar.innerHTML =
-    '<button data-x="play">تشغيل من هنا</button>' +
-    '<button data-x="copy">نسخ</button>' +
-    '<button data-x="share">مشاركة</button>' +
-    '<button data-x="close">إغلاق</button>';
-  document.body.appendChild(bar);
   const ref = 'سورة ' + surah.name + ' — الآية ' + a;
   const payload = text + '\n' + ref;
-  bar.addEventListener('click', (e) => {
+  const sh = document.createElement('div');
+  sh.className = 'ayah-sheet';
+  sh.innerHTML =
+    '<div class="sh-head"><span class="sh-ref">' + esc(ref) + '</span>' +
+      '<button class="sh-x" data-x="close" aria-label="إغلاق">✕</button></div>' +
+    '<div class="sh-ayah">' + esc(text) + '</div>' +
+    '<div class="sh-tf"><div class="tf-h">التفسير الميسّر</div>' +
+      '<div class="tf-b" id="tf-b"><span class="tf-load">… جارٍ تحميل التفسير</span></div></div>' +
+    '<div class="sh-btns">' +
+      '<button data-x="play">▶ تشغيل من هنا</button>' +
+      '<button data-x="copy">نسخ</button>' +
+      '<button data-x="share">مشاركة</button>' +
+    '</div>';
+  document.body.appendChild(sh);
+  const body = sh.querySelector('#tf-b');
+  const paint = () => {
+    if (!body.isConnected) return;
+    const t = tafsirOf(surah.n, a);
+    body.innerHTML = t ? esc(t) : '<span class="tf-miss">التفسير الميسّر غير متوفر لهذه الآية في المصدر.</span>';
+  };
+  if (TF) paint(); else loadTafsir().then(paint);
+  sh.addEventListener('click', (e) => {
     const b = e.target.closest('button');
     if (!b) return;
     const x = b.dataset.x;
-    if (x === 'play') { playAyah(surah.n, a); bar.remove(); }
-    if (x === 'copy') { navigator.clipboard && navigator.clipboard.writeText(payload); b.textContent = 'تم النسخ'; setTimeout(() => bar.remove(), 700); }
+    if (x === 'play') { playAyah(surah.n, a); sh.remove(); }
+    if (x === 'copy') { navigator.clipboard && navigator.clipboard.writeText(payload); b.textContent = 'تم النسخ'; setTimeout(() => sh.remove(), 700); }
     if (x === 'share') {
       if (navigator.share) navigator.share({ text: payload }).catch(() => {});
       else if (navigator.clipboard) { navigator.clipboard.writeText(payload); b.textContent = 'تم النسخ'; }
     }
-    if (x === 'close') bar.remove();
+    if (x === 'close') sh.remove();
   });
 }
 
