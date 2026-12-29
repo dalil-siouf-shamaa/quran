@@ -1398,3 +1398,39 @@ html[data-theme="light"] body::before { opacity: .16; }
 html[data-section="home"] .topbar { justify-content: space-between; }
 html[data-section="home"] .topbar #title[hidden] { display: none !important; }
 html[data-section="home"] .topbar h1[hidden] + .topactions { margin-inline-start: auto; }
+
+/* ---------- بوصلة القبلة الإسلامية ---------- */
+.qb-wrap { display: flex; flex-direction: column; align-items: center; padding: 6px 0 8px; }
+.qb-head { font-size: 13px; color: var(--surf-muted); margin: 6px 0 10px; text-align: center; }
+.qb-head b { color: var(--surf-ink); }
+.qb-ring { position: relative; width: min(86vw, 352px); aspect-ratio: 1 / 1; }
+.qb-svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 10px 26px rgba(0, 0, 0, .35)); }
+#qb-dial, #qb-needle { transform-box: view-box; transform-origin: 200px 200px; transition: transform .22s linear; will-change: transform; }
+.qb-num { font-family: 'Amiri Quran', serif; font-size: 15px; fill: #D9B26A; opacity: .82; }
+.qb-card { font-family: 'Amiri Quran', serif; font-size: 17px; fill: #F2DCAE; }
+html[data-theme="light"] .qb-num { fill: #8A6522; }
+html[data-theme="light"] .qb-card { fill: #6B4E16; }
+.qb-deg { font-family: 'Amiri Quran', serif; font-size: 40px; color: var(--gold); line-height: 1.2; margin-top: 10px; }
+.qb-sub { font-size: 12px; color: var(--surf-muted); margin-top: -2px; text-align: center; padding: 0 18px; }
+.qb-hint { font-size: 11.5px; color: var(--surf-muted); text-align: center; line-height: 1.95; margin: 12px 6px 6px; max-width: 330px; }
+.qb-wrap .btn { margin-top: 4px; }
+
+/* الهيرو: مساحة كافية لحرف الباء في خط أميري (مفيش قص) */
+.hero { overflow: visible; padding: 26px 18px 24px; }
+.hero::after { display: none; }
+.hero-glow { position: absolute; inset: 0; border-radius: 24px; overflow: hidden; pointer-events: none; z-index: 0; }
+.hero-name {
+  padding: .06em .22em .30em;
+  line-height: 1.55;
+  overflow: visible;
+  font-size: clamp(44px, 16vw, 66px);
+  background-image: linear-gradient(100deg,
+    #E3C287 0%, #FFF6DF 14%, #F1D9A4 26%, #D9B26A 40%,
+    #F6E6BE 54%, #FFF3D6 64%, #E3C287 78%, #C9A45E 90%, #E8C98A 100%);
+}
+html[data-theme="light"] .hero-name {
+  background-image: linear-gradient(100deg,
+    #A87F3A 0%, #D9B26A 16%, #F3DFA8 30%, #B08A45 46%,
+    #E3C287 60%, #FFF3D6 72%, #C9A45E 86%, #A87F3A 100%);
+}
+.hero-name { letter-spacing: 0 !important; word-spacing: 0 !important; font-kerning: normal; font-feature-settings: normal; }
