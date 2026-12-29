@@ -1,4 +1,4 @@
-const CACHE = 'quran-v34';
+const CACHE = 'quran-v35';
 const ASSETS = [
   './',
   './index.html',
@@ -38,7 +38,13 @@ self.addEventListener('fetch', (e) => {
     // downloaded recitations: serve from cache first so listening works offline
     if (/\.mp3$/i.test(url.pathname) || req.destination === 'audio') {
       e.respondWith(
-        caches.open('quran-audio').then((c) => c.match(req).then((hit) => hit || fetch(req)))
+        caches.open('quran-audio').then((c) => c.match(req).then((hit) => hit || fetch(req).then((res) => {
+          if (res && (res.ok || res.type === 'opaque')) {
+            const copy = res.clone();
+            c.put(req, copy).catch(() => {});
+          }
+          return res;
+        })))
       );
     }
     return; // other cross-origin (prayer API) goes straight to the network
