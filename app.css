@@ -1521,3 +1521,49 @@ html[data-theme="light"] .story-nav a { color: #8A6522; }
 .vmeta-dur{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
 .vload{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#C8B48C;font-size:14px;background:#05080f}
 .vplayer{position:relative}
+
+/* ===== صفحة مصحف المدينة: ١٥ سطرًا بإطار مزخرف ===== */
+.mp-frame.ed-madinah, .mp-frame.ed-tajweed { display: flex; flex-direction: column; }
+.mp-band .b-p {
+  min-width: 34px; height: 26px; display: inline-flex; align-items: center; justify-content: center;
+  border-radius: 50%; border: 1px solid rgba(160, 120, 50, .55);
+  background: rgba(217, 178, 106, .16); font-size: 11px;
+}
+.mp-lines {
+  font-family: 'Uthmanic Hafs', 'Amiri Quran', serif;
+  font-size: var(--mp-fs, 19px);
+  color: var(--page-ink);
+  padding: 2px 7px 4px;
+  display: flex; flex-direction: column; justify-content: space-between;
+  height: calc(100vh - 246px); min-height: 430px;
+  line-height: 1.5; overflow: hidden;
+}
+.mp-line { display: block; white-space: nowrap; text-align: center; }
+.mp-line.mp-hdr, .mp-line.mp-bsm { display: flex; align-items: center; justify-content: center; }
+.mp-sname {
+  font-family: 'Noto Kufi Arabic', system-ui, sans-serif; font-size: 10.5px; font-weight: 800; color: #7A5A1C;
+  background: linear-gradient(180deg, rgba(217, 178, 106, .34), rgba(217, 178, 106, .10));
+  border: 1px solid rgba(160, 120, 50, .5); border-radius: 8px; padding: 2px 14px;
+}
+html[data-theme="dark"] .mp-sname { color: var(--gold-lite); border-color: rgba(217, 178, 106, .45); }
+.mp-line.mp-bsm { font-size: .88em; }
+.mp-lines .mp-ayah { cursor: pointer; border-radius: 5px; transition: background .15s; }
+.mp-lines .mp-ayah.sel { background: rgba(217, 178, 106, .22); }
+.mp-lines.hid .mp-ayah { color: transparent; }
+.mp-lines.hid .mp-ayah .num { color: transparent; border-color: rgba(160, 120, 50, .25); }
+.mp-lines.hid .mp-ayah.on { color: var(--page-ink); }
+.mp-lines.hid .mp-ayah.on .num { color: #8A6522; border-color: rgba(160, 120, 50, .55); }
+html[data-theme="dark"] .mp-lines.hid .mp-ayah.on .num { color: var(--gold); }
+
+/* زخرفة الصفحة: خط داخلي أخضر + نقوش الأركان */
+.mp-frame.ed-madinah::after, .mp-frame.ed-tajweed::after {
+  content: ''; position: absolute; inset: 3px; border-radius: 13px; pointer-events: none;
+  border: 1px solid rgba(31, 94, 62, .28);
+  box-shadow: 0 0 0 3px rgba(217, 178, 106, .10) inset;
+}
+.mp-frame.ed-madinah .mp-band::before, .mp-frame.ed-madinah .mp-band::after {
+  content: '❖'; font-size: 9px; color: rgba(160, 120, 50, .75); line-height: 1;
+}
+html[data-theme="dark"] .mp-frame.ed-madinah .mp-band::before,
+html[data-theme="dark"] .mp-frame.ed-madinah .mp-band::after { color: rgba(217, 178, 106, .8); }
+.mp-line .mp-lw { display: inline-block; }
